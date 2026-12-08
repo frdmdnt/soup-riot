@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Soup Riot</title>
-<meta name="description" content="A chaotic party game for one to four players on one keyboard, gamepads, or online with friends who open a shared link, with bots to fill empty seats. Blob chefs grab falling ingredients, shove each other and dunk food into their cauldrons while random kitchen disasters like grease spills, power cuts and bomb rain strike. A bright top-down cartoon kitchen in a tomato-red frame. A frantic party brawler and cooking game.">
+<meta name="description" content="A chaotic party game for one to eight players on one keyboard, gamepads, or online with friends who open a shared link, with bots to fill empty seats. Blob chefs grab falling ingredients, shove each other and dunk food into their cauldrons while random kitchen disasters like grease spills, power cuts and bomb rain strike. A bright top-down cartoon kitchen in a tomato-red frame. A frantic party brawler and cooking game.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -33,10 +33,10 @@ main{max-width:1240px;margin:auto;padding-top:0!important}
 .ov{position:absolute;inset:0;display:grid;place-items:center;align-content:center;background:rgba(26,10,6,.74);color:#fff;text-align:center;padding:16px;overflow:auto}
 .hide{display:none!important}
 .ov h2{font:400 clamp(24px,4.4vw,48px)/1.05 'Lilita One',sans-serif;margin:0 0 4px}
-.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px auto;width:min(720px,100%)}
-.slot{border:2px dashed rgba(255,255,255,.3);border-radius:16px;padding:12px 8px;font-size:14px;font-weight:800;line-height:1.3}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px auto;width:min(720px,100%)}
+.slot{border:2px dashed rgba(255,255,255,.3);border-radius:16px;padding:8px 6px;font-size:14px;font-weight:800;line-height:1.3}
 .slot.on{border-style:solid;border-color:var(--c);background:color-mix(in srgb,var(--c) 24%,transparent)}
-.blob{width:44px;height:44px;border-radius:50%;margin:0 auto 6px;background:var(--c);box-shadow:inset -6px -8px 0 rgba(0,0,0,.22)}
+.blob{width:34px;height:34px;border-radius:50%;margin:0 auto 6px;background:var(--c);box-shadow:inset -6px -8px 0 rgba(0,0,0,.22)}
 .slot:not(.on) .blob{opacity:.25}
 .slot small{display:block;font-weight:600;opacity:.8}
 .btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
@@ -67,7 +67,7 @@ kbd{display:inline-block;min-width:24px;padding:0 6px;margin:1px 0;border-radius
 @media(max-width:600px){.slots{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px auto}.slot{padding:6px;font-size:12px}.blob{width:22px;height:22px}.ov{padding:8px;align-content:start}.hint{font-size:12px}button{font-size:15px;padding:0 12px}table{font-size:13px}}
 @media(prefers-reduced-motion:reduce){button:active{transform:none}}
 </style></head><body>
-<header class="band top"><h1>Soup Riot</h1><p>A kitchen brawl for 1–4 chefs: on one keyboard, with gamepads, or online with friends who open this page. Dunk food in your cauldron, shove your friends, survive the kitchen.</p></header>
+<header class="band top"><h1>Soup Riot</h1><p>A kitchen brawl for 1–8 chefs: on one keyboard, with gamepads, or online with friends who open this page. Dunk food in your cauldron, shove your friends, survive the kitchen.</p></header>
 <main class="band">
  <div class="netbar" id="netbar"><div class="st"><span class="live off" id="liveDot"></span><span id="netTxt">Play online: host a game and send your friends the link.</span></div><div class="nb" id="netBtns"></div></div>
  <div class="housing"><div class="stage" id="stage" tabindex="0" aria-label="Game area: click here, then use the keys below">
@@ -118,7 +118,7 @@ kbd{display:inline-block;min-width:24px;padding:0 6px;margin:1px 0;border-radius
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage');
 const W=960,H=600,A={x0:40,y0:46,x1:920,y1:560},ROUND=90;
-const COLS=['#ff6b9a','#3ec1ff','#ffd23f','#7be35a'],TITLES=['Head chef','Sous chef','Line cook','Dishwasher'];
+const MAX=8,COLS=['#ff6b9a','#3ec1ff','#ffd23f','#7be35a','#b58cff','#ff8f3c','#f2f2f2','#c9925e'],TITLES=['Head chef','Sous chef','Line cook','Prep cook','Fry cook','Busser','Potato peeler'];
 const KB=[{u:'KeyW',d:'KeyS',l:'KeyA',r:'KeyD',g:['KeyF'],s:['KeyG'],n:'WASD'},{u:'KeyI',d:'KeyK',l:'KeyJ',r:'KeyL',g:['KeyO'],s:['KeyP'],n:'IJKL'},{u:'ArrowUp',d:'ArrowDown',l:'ArrowLeft',r:'ArrowRight',g:['ShiftRight','Enter'],s:['ControlRight','Slash'],n:'Arrows'}];
 const T={tomato:{p:1,w:30},carrot:{p:1,w:24},fish:{p:2,w:14},gold:{p:5,w:3},sock:{p:-2,w:12},bomb:{p:-3,w:8}},TK=Object.keys(T);
 const NAMES={tomato:'Tomato',carrot:'Carrot',fish:'Fish',gold:'Golden mushroom',sock:'Old sock',bomb:'Bomb'};
@@ -150,7 +150,7 @@ function tickFx(dt){for(const q of parts){q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;i
 
 /* ---------- input & lobby ---------- */
 const keys=new Set(),gameCodes=new Set(['Space']);KB.forEach(k=>[k.u,k.d,k.l,k.r,...k.g,...k.s].forEach(c=>gameCodes.add(c)));
-let slots=[null,null,null,null],state='lobby';
+let slots=Array(MAX).fill(null),state='lobby';
 const net={role:'solo',peer:null,me:null,code:'',conns:new Map(),conn:null,status:'',seats:[],mySeat:-1,gc:0,sc:0,pg:false,ps:false,lastIn:'',fresh:false,note:'',sendT:0};
 addEventListener('keydown',e=>{if(gameCodes.has(e.code)&&!(e.target.tagName==='BUTTON'&&(e.code==='Enter'||e.code==='Space')))e.preventDefault();audioInit();if(!e.repeat)onKey(e.code);keys.add(e.code)});
 addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
@@ -161,8 +161,8 @@ function onKey(c){if(net.role==='client')return;
 function join(d){if(d.kind!=='bot'&&slots.some(s=>s&&s.kind===d.kind&&s.k===d.k))return;const i=slots.indexOf(null);if(i<0)return;slots[i]=d;fx('join');renderSlots()}
 function leave(f){const i=slots.findIndex(s=>s&&f(s));if(i>=0){slots[i]=null;renderSlots()}}
 let slotsHTML='';
-function renderSlots(){let L;
- if(net.role==='client')L=[0,1,2,3].map(i=>{const s=net.seats[i];return !s?null:s==='b'?'Bot':s==='l'?'Host’s couch':s==='n:'+net.me?'You!':typeof s==='string'&&s.startsWith('n:')?'Online friend':null});
+function renderSlots(){let L;if(net.role!=='client'&&state!=='play'&&pots.length!==potCount(slots))pots=freshPots();
+ if(net.role==='client')L=[...Array(MAX).keys()].map(i=>{const s=net.seats[i];return !s?null:s==='b'?'Bot':s==='l'?'Host’s couch':s==='n:'+net.me?'You!':typeof s==='string'&&s.startsWith('n:')?'Online friend':null});
  else L=slots.map(s=>!s?null:s.kind==='bot'?'Bot':s.kind==='pad'?'Gamepad '+(s.k+1):s.kind==='net'?'Online friend':KB[s.k].n+' keys');
  const h=L.map((l,i)=>`<div class="slot ${l?'on':''}" style="--c:${COLS[i]}"><div class="blob"></div>P${i+1}<small>${l||'Empty'}</small></div>`).join('');
  if(h!==slotsHTML){slotsHTML=h;$('slots').innerHTML=h}}
@@ -192,13 +192,15 @@ function readInput(p){const s=p.slot;
 
 /* ---------- world (simulated on the host or solo) ---------- */
 let P=[],items=[],pots=[],tLeft=ROUND,cnt=0,ev=null,evT=0,nextEv=12,banner=0,spawnT=1,clock=0,wind={x:0,y:0},lastEv=null,itemId=0;
-const POTS=[[130,130],[830,130],[130,476],[830,476]];
-const freshPots=()=>POTS.map(([x,y])=>({bx:x,by:y,x,y,tx:x,ty:y,owner:null}));
+/* cauldron spots: 4 corners, then top/bottom middles (5-6 chefs), then left/right middles (7-8 chefs) */
+const POTS=[[130,130],[830,130],[130,476],[830,476],[480,118],[480,488],[100,303],[860,303]];
+const potCount=list=>{let hi=-1;list.forEach((s,i)=>{if(s)hi=i});return hi<4?4:hi<6?6:8};
+const freshPots=(n=potCount(slots))=>POTS.slice(0,n).map(([x,y])=>({bx:x,by:y,x,y,tx:x,ty:y,owner:null}));
 function startGame(){if(state==='play'||net.role==='client'||!slots.some(Boolean))return;
  pots=freshPots();
- P=slots.map((s,i)=>s&&{i,slot:s,col:COLS[i],x:pots[i].bx+(i%2?-80:80),y:pots[i].by+(i<2?60:-60),vx:0,vy:0,fx:i%2?-1:1,fy:0,r:22,hold:null,stun:0,dash:0,cd:0,score:0,bonks:0,sab:0,pg:0,ps:0,bob:0,ai:{}}).filter(Boolean);
+ P=slots.map((s,i)=>s&&{i,slot:s,col:COLS[i],x:pots[i].bx+Math.sign(W/2-pots[i].bx)*80,y:pots[i].by+Math.sign(H/2-pots[i].by)*70,vx:0,vy:0,fx:i%2?-1:1,fy:0,r:22,hold:null,stun:0,dash:0,cd:0,score:0,bonks:0,sab:0,pg:0,ps:0,bob:0,ai:{}}).filter(Boolean);
  P.forEach(p=>pots[p.i].owner=p);items=[];parts=[];tLeft=ROUND;cnt=3.5;ev=null;evT=0;nextEv=12;banner=0;spawnT=.5;state='play';show('none');fx('join')}
-function spawn(){const lim=ev==='bombs'||ev==='gold'?22:15;if(items.length>=lim)return;
+function spawn(){const extra=Math.max(0,P.length-4)*2,lim=(ev==='bombs'||ev==='gold'?22:15)+extra;if(items.length>=lim)return;
  const ws=Object.entries(T).map(([k,v])=>[k,ev==='gold'&&k==='gold'?45:ev==='bombs'&&k==='bomb'?60:v.w]);let r=Math.random()*ws.reduce((a,b)=>a+b[1],0),t='tomato';for(const[k,w]of ws){if((r-=w)<0){t=k;break}}
  items.push({id:++itemId,t,x:rnd(A.x0+50,A.x1-50),y:rnd(A.y0+50,A.y1-50),z:rnd(380,460),vx:0,vy:0,vz:0,held:null,thrower:null,fuse:t==='bomb'?(ev==='bombs'?rnd(2.5,4):rnd(5,7)):0,spin:rnd(0,6),dead:false})}
 function drop(p){const it=p.hold;if(!it)return;p.hold=null;it.held=null;it.z=p.r+10;it.vz=220;const a=rnd(0,6.28);it.vx=Math.cos(a)*170;it.vy=Math.sin(a)*170;it.thrower=null}
@@ -217,7 +219,7 @@ function grabOrThrow(p){
  if(best){best.held=p;best.thrower=null;p.hold=best;fx('grab')}}
 function hit(a,b,nx,ny){b.vx+=nx*760;b.vy+=ny*760;b.stun=.75;drop(b);a.dash=0;a.vx*=.3;a.vy*=.3;a.bonks++;fx('bonk',(a.x+b.x)/2,(a.y+b.y)/2)}
 function bot(p){const a=p.ai;a.t=(a.t||0)-1/60;let tx=W/2,ty=H/2,want=false,sh=false;
- if(p.hold){if(a.pot==null){const others=pots.filter((q,i)=>i!==p.i&&q.owner);const bad=T[p.hold.t].p<0;a.pot=bad?pots.indexOf(others.length?pickA(others):pots[(p.i+1)%4]):p.i}
+ if(p.hold){if(a.pot==null){const others=pots.filter((q,i)=>i!==p.i&&q.owner);const bad=T[p.hold.t].p<0;a.pot=bad?pots.indexOf(others.length?pickA(others):pots[(p.i+1)%pots.length]):p.i}
   const pot=pots[a.pot];tx=pot.x;ty=pot.y;if(dist(p,pot)<p.r+60)want=true;if(p.hold.t==='bomb'&&p.hold.fuse<1)want=true}
  else{a.pot=null;if(!a.it||a.it.dead||a.it.held||a.t<0){a.t=rnd(.4,.9);let best=null,bd=1e9;for(const it of items){if(it.held||it.dead||it.z>150)continue;if(it.t==='bomb'&&(it.fuse<2||Math.random()<.6))continue;const d=dist(p,it)+(T[it.t].p<0?120:0)-T[it.t].p*25;if(d<bd){bd=d;best=it}}a.it=best}
   if(a.it){tx=a.it.x;ty=a.it.y;if(dist(p,a.it)<p.r+20)want=true}}
@@ -228,7 +230,7 @@ function update(dt){clock+=dt;if(cnt>0){const c0=Math.ceil(cnt);cnt-=dt;if(Math.
  tLeft-=dt;if(tLeft<=0){tLeft=0;return endGame()}
  if(ev){evT-=dt;if(evT<=0){ev=null;nextEv=rnd(5,8)}}else if((nextEv-=dt)<=0&&tLeft>6){const e=pickA(EV.filter(x=>x.id!==lastEv));ev=e.id;lastEv=e.id;evT=8;banner=2.4;fx('event');const a=rnd(0,6.28);wind={x:Math.cos(a)*750,y:Math.sin(a)*750}}
  banner=Math.max(0,banner-dt);
- if((spawnT-=dt)<=0){spawn();spawnT=ev==='bombs'||ev==='gold'?.3:Math.max(.45,.95-(ROUND-tLeft)*.005)}
+ if((spawnT-=dt)<=0){spawn();spawnT=ev==='bombs'||ev==='gold'?.3:Math.max(.45,.95-(ROUND-tLeft)*.005)*4/Math.max(4,P.length)}
  pots.forEach((pt,i)=>{const tx=ev==='move'?pt.bx+Math.sin(clock*1.3+i*1.7)*120:pt.bx,ty=ev==='move'?pt.by+Math.cos(clock*1.1+i*2.3)*70:pt.by,k=Math.min(1,dt*3);pt.x+=(tx-pt.x)*k;pt.y+=(ty-pt.y)*k});
  for(const p of P){const inp=readInput(p),g=inp.g&&!p.pg,s=inp.s&&!p.ps;p.pg=inp.g;p.ps=inp.s;
   p.stun=Math.max(0,p.stun-dt);p.cd=Math.max(0,p.cd-dt);p.dash=Math.max(0,p.dash-dt);let ax=0,ay=0;
@@ -259,7 +261,7 @@ function update(dt){clock+=dt;if(cnt>0){const c0=Math.ceil(cnt);cnt-=dt;if(Math.
 function endGame(){state='over';renderResults();show('over');fx('good')}
 function renderResults(){const r=[...P].sort((a,b)=>b.score-a.score);if(!r.length)return;
  $('winTxt').textContent=r.length>1&&r[0].score===r[1].score?'It’s a tie!':(net.role==='client'&&r[0].i===net.mySeat?'You win!':`P${r[0].i+1} wins!`);
- $('rank').innerHTML=r.map((p,k)=>`<div class="row"><div class="blob" style="--c:${p.col}"></div><div><strong>P${p.i+1}</strong>${p.slot.kind==='bot'?' (bot)':net.role==='client'&&p.i===net.mySeat?' (you)':''}<br><small>${TITLES[k]}</small></div><b>${Math.round(p.score)}</b></div>`).join('');
+ $('rank').innerHTML=r.map((p,k)=>`<div class="row"><div class="blob" style="--c:${p.col}"></div><div><strong>P${p.i+1}</strong>${p.slot.kind==='bot'?' (bot)':net.role==='client'&&p.i===net.mySeat?' (you)':''}<br><small>${k===r.length-1&&r.length>1?'Dishwasher':TITLES[k]}</small></div><b>${Math.round(p.score)}</b></div>`).join('');
  const mb=[...P].sort((a,b)=>b.bonks-a.bonks)[0],ms=[...P].sort((a,b)=>b.sab-a.sab)[0];
  $('awards').textContent=[mb.bonks?`Biggest bully: P${mb.i+1} (${mb.bonks} bonks)`:'',ms.sab?`Saboteur: P${ms.i+1} (${ms.sab} poisoned pots)`:''].filter(Boolean).join(' · ')||'A suspiciously peaceful kitchen.'}
 
@@ -268,7 +270,7 @@ const PFX='soupriot-',ABC='abcdefghjkmnpqrstuvwxyz23456789',CODE=/^[a-z0-9]{4,12
 function snap(){const r=Math.round;return{s:state,t:r(tLeft*10),c:r(cnt*10),e:ev?EVI.indexOf(ev):-1,et:r(evT*10),bn:r(banner*10),w:[r(wind.x),r(wind.y)],
  pt:pots.map(q=>[r(q.x),r(q.y)]),
  p:P.map(p=>[p.i,r(p.x),r(p.y),r(p.vx),r(p.vy),r(p.fx*100),r(p.fy*100),r(p.r),p.stun>0?1:0,p.dash>0?1:0,p.hold?TK.indexOf(p.hold.t):-1,p.hold?r(p.hold.fuse*10):0,p.score,p.bonks,p.sab,p.slot.kind==='bot'?1:0]),
- it:items.filter(i=>!i.held).slice(0,24).map(i=>[i.id,TK.indexOf(i.t),r(i.x),r(i.y),r(i.z),r(i.fuse*10)]),
+ it:items.filter(i=>!i.held).slice(0,32).map(i=>[i.id,TK.indexOf(i.t),r(i.x),r(i.y),r(i.z),r(i.fuse*10)]),
  fx:fxQ.slice(),seats:slots.map(s=>!s?0:s.kind==='net'?'n:'+s.k:s.kind==='bot'?'b':'l')}}
 function hostSend(dt){net.sendT-=dt;if(net.sendT>0)return;net.sendT=1/30;if(!net.conns.size)return;const g=snap();for(const c of net.conns.values())if(c.open)try{c.conn.send({g})}catch(e){}}
 function syncSeats(){if(state==='play')return;const want=new Set([...net.conns].filter(([,c])=>c.open).map(([id])=>id));
@@ -279,9 +281,10 @@ let lastG=null,lastFx=0,cP={},cI={};
 function applySnap(g){if(!g||typeof g!=='object'||g===lastG)return;lastG=g;const prev=state;
  state=['lobby','play','over'].includes(g.s)?g.s:'lobby';tLeft=num(g.t)/10;cnt=num(g.c)/10;ev=EVI[num(g.e)]||null;evT=num(g.et)/10;banner=num(g.bn)/10;
  const w=Array.isArray(g.w)?g.w:[0,0];wind={x:num(w[0]),y:num(w[1])};
- if(Array.isArray(g.pt))g.pt.slice(0,4).forEach((q,k)=>{if(Array.isArray(q)){pots[k].tx=num(q[0]);pots[k].ty=num(q[1])}});
- net.seats=Array.isArray(g.seats)?g.seats.slice(0,4):[];net.mySeat=net.seats.indexOf('n:'+net.me);
- const np=[];for(const a of (Array.isArray(g.p)?g.p:[]).slice(0,4)){if(!Array.isArray(a))continue;const i=num(a[0])&3;let p=cP[i];
+ if(Array.isArray(g.pt)){const n=[4,6,8].includes(g.pt.length)?g.pt.length:4;if(pots.length!==n)pots=freshPots(n)}
+ if(Array.isArray(g.pt))g.pt.slice(0,pots.length).forEach((q,k)=>{if(Array.isArray(q)){pots[k].tx=num(q[0]);pots[k].ty=num(q[1])}});
+ net.seats=Array.isArray(g.seats)?g.seats.slice(0,MAX):[];net.mySeat=net.seats.indexOf('n:'+net.me);
+ const np=[];for(const a of (Array.isArray(g.p)?g.p:[]).slice(0,MAX)){if(!Array.isArray(a))continue;const i=num(a[0])&7;let p=cP[i];
   if(!p)p=cP[i]={i,col:COLS[i],x:num(a[1]),y:num(a[2]),bob:0};
   p.tx=num(a[1]);p.ty=num(a[2]);if(Math.hypot(p.tx-p.x,p.ty-p.y)>160){p.x=p.tx;p.y=p.ty}
   p.vx=num(a[3]);p.vy=num(a[4]);p.fx=num(a[5])/100;p.fy=num(a[6])/100;p.r=num(a[7])||22;p.stun=a[8]?1:0;p.dash=a[9]?1:0;
@@ -306,7 +309,7 @@ function clientInput(){const h=c=>keys.has(c);let x=0,y=0,g=false,s=false;
  if(g&&!net.pg)net.gc++;if(s&&!net.ps)net.sc++;net.pg=g;net.ps=s;
  const inp={x:+cl(x).toFixed(2),y:+cl(y).toFixed(2),g:net.gc,s:net.sc},key=JSON.stringify(inp);
  if(key!==net.lastIn&&net.conn&&net.conn.open){net.lastIn=key;try{net.conn.send({inp})}catch(e){}}}
-function resetLocal(){state='lobby';P=[];items=[];parts=[];pots=freshPots();cP={};cI={};lastG=null;net.seats=[];net.mySeat=-1;net.lastIn=''}
+function resetLocal(){state='lobby';P=[];items=[];parts=[];pots=freshPots(4);cP={};cI={};lastG=null;net.seats=[];net.mySeat=-1;net.lastIn=''}
 function newPeer(id){if(typeof window.Peer!=='function'){net.note='Online play couldn\u2019t load. Check your internet connection and reload.';renderNet();return null}
  try{return id?new window.Peer(id,{debug:0}):new window.Peer({debug:0})}catch(e){net.note='Online play isn\u2019t supported in this browser.';renderNet();return null}}
 function hostGame(){if(net.role!=='solo')return;const code=Array.from({length:6},()=>ABC[Math.floor(Math.random()*ABC.length)]).join('');const pr=newPeer(PFX+code);if(!pr)return;
@@ -335,7 +338,7 @@ let netHTML='';
 function renderNet(){let txt='',btns='';const nf=[...net.conns.values()].filter(c=>c.open).length;
  if(net.role==='host'){if(net.status!=='open'){txt='Setting up your online game…';btns='<button class="alt" data-a="stop">Cancel</button>'}
   else{txt=`Hosting: ${nf} friend${nf===1?'':'s'} connected. Send them this link, and keep this tab in front: it runs the kitchen.`;btns='<input class="linkbox" id="linkBox" readonly aria-label="Game link"><button data-a="copy">Copy link</button><button class="alt" data-a="stop">Stop hosting</button>'}}
- else if(net.role==='client'){txt=net.status==='in'?(net.mySeat>=0?`You\u2019re P${net.mySeat+1} in an online game.`:'Connected. Waiting for a free seat (4 chefs max)…'):`Joining game ${net.code}…`;btns='<button class="alt" data-a="leave">Leave game</button>'}
+ else if(net.role==='client'){txt=net.status==='in'?(net.mySeat>=0?`You\u2019re P${net.mySeat+1} in an online game.`:'Connected. Waiting for a free seat (8 chefs max)…'):`Joining game ${net.code}…`;btns='<button class="alt" data-a="leave">Leave game</button>'}
  else{txt=(net.note?net.note+' ':'')+'Play online: host a game and send your friends the link.';btns='<button data-a="host">Host online game</button>'}
  const key=txt+'|'+btns;if(key!==netHTML){netHTML=key;$('netTxt').textContent=txt;$('netBtns').innerHTML=btns;const lb=$('linkBox');if(lb)lb.value=gameLink()}
  $('liveDot').classList.toggle('off',!((net.role==='host'&&net.status==='open')||net.status==='in'))}

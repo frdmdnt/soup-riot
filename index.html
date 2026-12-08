@@ -65,19 +65,20 @@ kbd{display:inline-block;min-width:24px;padding:0 6px;margin:1px 0;border-radius
 .dis li b{font-weight:800}
 .stk{display:inline-block;font:400 15px/1 'Lilita One',sans-serif;background:var(--mus);color:#2a1410;padding:6px 10px;border-radius:8px;transform:rotate(-7deg) translateY(-14px);text-shadow:none;vertical-align:middle}
 .foot{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 40px;font-weight:700;opacity:.85}
+.scroll{overflow-x:auto}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:-1px}
 @media(max-width:600px){.slots{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px auto}.slot{padding:6px;font-size:12px}.blob{width:22px;height:22px}.ov{padding:8px;align-content:start}.hint{font-size:12px}button{font-size:15px;padding:0 12px}table{font-size:13px}}
 @media(prefers-reduced-motion:reduce){button:active{transform:none}}
 </style></head><body>
-<header class="band top"><h1>Soup Riot <span class="stk">now with friend dunking</span></h1><p>A kitchen brawl for 1–8 idiots. Dunk food in your cauldron. Dunk your friends in your cauldron. The Ladle makes the rules, and the Ladle is not well.</p></header>
+<header class="band top"><h1>Soup Riot <span class="stk">now with friend dunking</span></h1><p>A kitchen brawl for 1–8 idiots. Dunk food in your cauldron. Dunk your friends in your cauldron. The Ladle makes the rules, and the Ladle is not well. The controls are bad on purpose.</p></header>
 <main class="band">
  <div class="netbar" id="netbar"><div class="st"><span class="live off" id="liveDot"></span><span id="netTxt">Play online: host a game and send your friends the link.</span></div><div class="nb" id="netBtns"></div></div>
  <div class="housing"><div class="stage" id="stage" tabindex="0" aria-label="Game area: click here, then use the keys below">
   <canvas id="cv" width="960" height="600"></canvas>
   <div class="ov" id="lobby"><div>
    <h2 id="lobbyTitle">Who's cooking?</h2>
-   <div class="hint" id="lobbyHint">Click here first, then press a grab key to join: <kbd>F</kbd> <kbd>O</kbd> <kbd>Right Shift</kbd> or gamepad <kbd>A</kbd></div>
-   <div class="slots" id="slots"></div>
+   <div class="hint" id="lobbyHint">Click here first. To join, press your grab key <b>three times</b>: <kbd>F</kbd> <kbd>O</kbd> <kbd>Right Shift</kbd> or gamepad <kbd>A</kbd>. The kitchen needs to know you mean it.</div>
+   <div class="slots" id="slots"></div><div class="hint" id="knock" aria-live="polite"></div>
    <div class="btns" id="lobbyBtns"><button class="alt" id="addBot">Add bot</button><button class="alt" id="clear">Clear</button><button id="start">Start (Space)</button></div>
   </div></div>
   <div class="ov hide" id="over"><div>
@@ -90,13 +91,13 @@ kbd{display:inline-block;min-width:24px;padding:0 6px;margin:1px 0;border-radius
  </div></div>
  <section class="info">
   <div class="card"><h2>Controls</h2>
-   <table><thead><tr><th>Chef</th><th>Move</th><th>Grab / throw</th><th>Belly flop</th></tr></thead><tbody>
-   <tr><td><span class="dot" style="--c:#ff6b9a"></span>P1</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td><kbd>F</kbd></td><td><kbd>G</kbd></td></tr>
-   <tr><td><span class="dot" style="--c:#3ec1ff"></span>P2</td><td><kbd>I</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd></td><td><kbd>O</kbd></td><td><kbd>P</kbd></td></tr>
-   <tr><td><span class="dot" style="--c:#ffd23f"></span>P3</td><td><kbd>Arrows</kbd></td><td><kbd>R Shift</kbd> <kbd>Enter</kbd></td><td><kbd>R Ctrl</kbd> <kbd>/</kbd></td></tr>
-   <tr><td><span class="dot" style="--c:#7be35a"></span>Pad</td><td>Stick / D-pad</td><td><kbd>A</kbd></td><td><kbd>X</kbd> <kbd>B</kbd></td></tr>
-   </tbody></table>
-   <p class="hint">Grab near any cauldron to dunk; grab anywhere else to lob it. Grab a <b>friend</b> to pick them up, then dunk them for 3 points or throw them across the room. Picked up? Mash buttons to wriggle free. A belly flop knocks people silly. Space starts.</p>
+   <div class="scroll"><table><thead><tr><th>Chef</th><th>Spin</th><th>Waddle</th><th>Moonwalk</th><th>Grab</th><th>Flop</th></tr></thead><tbody>
+   <tr><td><span class="dot" style="--c:#ff6b9a"></span>P1</td><td><kbd>A</kbd><kbd>D</kbd></td><td><kbd>W</kbd></td><td><kbd>S</kbd></td><td><kbd>F</kbd></td><td><kbd>G</kbd></td></tr>
+   <tr><td><span class="dot" style="--c:#3ec1ff"></span>P2</td><td><kbd>J</kbd><kbd>L</kbd></td><td><kbd>I</kbd></td><td><kbd>K</kbd></td><td><kbd>O</kbd></td><td><kbd>P</kbd></td></tr>
+   <tr><td><span class="dot" style="--c:#ffd23f"></span>P3</td><td><kbd>←</kbd><kbd>→</kbd></td><td><kbd>↑</kbd></td><td><kbd>↓</kbd></td><td><kbd>R Shift</kbd></td><td><kbd>R Ctrl</kbd></td></tr>
+   <tr><td><span class="dot" style="--c:#7be35a"></span>Pad</td><td>Stick ←→</td><td>Stick ↑</td><td>Stick ↓</td><td><kbd>A</kbd></td><td><kbd>X</kbd></td></tr>
+   </tbody></table></div>
+   <p class="hint"><b>Spin</b> turns you. You can only go where your little arrow points. <b>Waddle</b> must be <i>tapped</i>: one tap, one step. Mash it to go fast; holding it is very slow. <b>Moonwalk</b> goes backwards, and is faster than walking. <b>Hold grab</b> to hold things and <b>let go</b> to throw. The longer you hold, the weaker you throw. Let go next to a cauldron to dunk. Grab a friend to carry them. The <b>belly flop</b> always goes backwards. Chefs hiccup.</p>
    <button class="alt" id="mute" style="margin-top:12px">Sound: on</button>
   </div>
   <div class="card"><h2>The menu</h2><ul class="menu" id="menu"></ul>
@@ -121,8 +122,8 @@ const MAX=8,COLS=['#ff6b9a','#3ec1ff','#ffd23f','#7be35a','#b58cff','#ff8f3c','#
 const KB=[{u:'KeyW',d:'KeyS',l:'KeyA',r:'KeyD',g:['KeyF'],s:['KeyG'],n:'WASD'},{u:'KeyI',d:'KeyK',l:'KeyJ',r:'KeyL',g:['KeyO'],s:['KeyP'],n:'IJKL'},{u:'ArrowUp',d:'ArrowDown',l:'ArrowLeft',r:'ArrowRight',g:['ShiftRight','Enter'],s:['ControlRight','Slash'],n:'Arrows'}];
 const T={tomato:{p:1,w:28,L:'+1'},carrot:{p:1,w:20,L:'+1'},fish:{p:2,w:13,L:'+2'},gold:{p:5,w:3,L:'+5'},brick:{p:3,w:6,L:'+3, but you walk like a fridge'},duck:{p:0,w:6,L:'0. It\u2019s a duck'},jar:{p:2,w:6,L:'Somewhere from \u22128 to +12'},sock:{p:-2,w:12,L:'\u22122'},bomb:{p:-3,w:8,L:'\u22123 and boom'}},TK=Object.keys(T);
 const NAMES={tomato:'Tomato',carrot:'Carrot',fish:'Fish',gold:'Golden mushroom',brick:'A brick',duck:'Rubber duck',jar:'Mystery jar',sock:'Old sock',bomb:'Bomb'};
-const worth=t=>t==='sock'&&ev==='socks'?10:T[t].p,score=t=>t==='jar'?Math.round(rnd(-8,12)):worth(t);
-const EV=[{id:'grease',n:'The floor is butter now',s:'Nobody can stop. Nobody.'},{id:'wind',n:'Someone left the fan on',s:'It is a very big fan'},{id:'dark',n:'Forgot to pay the power bill',s:'Cook by feel'},{id:'chonk',n:'Everyone ate the soup',s:'Chonk mode'},{id:'tiny',n:'Everyone is tiny now',s:'No reason'},{id:'move',n:'The pots learned to walk',s:'Catch them'},{id:'flee',n:'The pots are scared of you',s:'Approach slowly'},{id:'bombs',n:'Bomb rain',s:'Sorry'},{id:'gold',n:'Golden hour',s:'Shiny mushrooms, five points each'},{id:'flip',n:'Upside-down kitchen',s:'The controls are fine. You are not.'},{id:'reverse',n:'Controls reversed',s:'Left is right now. Good luck'},{id:'socks',n:'Socks are worth 10 now',s:'The economy has collapsed'},{id:'fish',n:'It is raining fish',s:'Fish are worth 2. Go.'},{id:'float',n:'Gravity took the day off',s:'Everything is floaty'},{id:'same',n:'Who is who?',s:'Everyone looks the same now'}],EVI=EV.map(e=>e.id);
+const worth=t=>t==='sock'&&ev==='socks'?10:T[t].p,score=t=>ev==='picky'&&t!=='bomb'?(t===picky?4:-1):t==='jar'?Math.round(rnd(-8,12)):worth(t);
+const EV=[{id:'grease',n:'The floor is butter now',s:'Nobody can stop. Nobody.'},{id:'wind',n:'Someone left the fan on',s:'It is a very big fan'},{id:'dark',n:'Forgot to pay the power bill',s:'Cook by feel'},{id:'chonk',n:'Everyone ate the soup',s:'Chonk mode'},{id:'tiny',n:'Everyone is tiny now',s:'No reason'},{id:'move',n:'The pots learned to walk',s:'Catch them'},{id:'flee',n:'The pots are scared of you',s:'Approach slowly'},{id:'bombs',n:'Bomb rain',s:'Sorry'},{id:'gold',n:'Golden hour',s:'Shiny mushrooms, five points each'},{id:'flip',n:'Upside-down kitchen',s:'The controls are fine. You are not.'},{id:'reverse',n:'Controls reversed',s:'Left is right now. Good luck'},{id:'socks',n:'Socks are worth 10 now',s:'The economy has collapsed'},{id:'fish',n:'It is raining fish',s:'Fish are worth 2. Go.'},{id:'float',n:'Gravity took the day off',s:'Everything is floaty'},{id:'same',n:'Who is who?',s:'Everyone looks the same now'},{id:'swap',n:'Body swap',s:'You are driving someone else now. Figure out who'},{id:'picky',n:'The pots are picky now',s:'Only one food counts. Guess which'}],EVI=EV.map(e=>e.id);
 const rnd=(a,b)=>a+Math.random()*(b-a),pickA=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),num=v=>Number.isFinite(+v)?+v:0,cl=v=>Math.max(-1,Math.min(1,num(v)));
 let dpr=1;function fit(){dpr=Math.min(2,window.devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr}fit();addEventListener('resize',fit);
 
@@ -130,7 +131,7 @@ let dpr=1;function fit(){dpr=Math.min(2,window.devicePixelRatio||1);cv.width=W*d
 let AC=null,muted=false,noiseBuf=null;
 function audioInit(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();noiseBuf=AC.createBuffer(1,AC.sampleRate*.6,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**2}catch(e){AC=null}}
 function tone(f,d,type,v,f2){if(!AC||muted)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}
-const SFX={grab:()=>tone(520,.08,'square',.04,820),throw:()=>tone(280,.16,'triangle',.08,720),dash:()=>tone(150,.3,'sine',.12,620),bonk:()=>{tone(1300,.09,'square',.05,1900);setTimeout(()=>tone(900,.12,'square',.05,1500),90)},scream:()=>tone(rnd(500,800),.4,'sawtooth',.045,rnd(300,1300)),sploosh:()=>{tone(500,.45,'sine',.18,50);for(let k=0;k<5;k++)setTimeout(()=>tone(rnd(300,900),.08,'sine',.07,rnd(900,1500)),80+k*70)},quack:()=>{tone(700,.12,'sawtooth',.06,400);setTimeout(()=>tone(650,.14,'sawtooth',.06,350),150)},plop:()=>tone(240,.06,'sine',.05,120),
+const SFX={grab:()=>tone(520,.08,'square',.04,820),throw:()=>tone(280,.16,'triangle',.08,720),dash:()=>tone(150,.3,'sine',.12,620),bonk:()=>{tone(1300,.09,'square',.05,1900);setTimeout(()=>tone(900,.12,'square',.05,1500),90)},hic:()=>{tone(950,.05,'square',.07,1500);setTimeout(()=>tone(600,.05,'square',.05,800),60)},scream:()=>tone(rnd(500,800),.4,'sawtooth',.045,rnd(300,1300)),sploosh:()=>{tone(500,.45,'sine',.18,50);for(let k=0;k<5;k++)setTimeout(()=>tone(rnd(300,900),.08,'sine',.07,rnd(900,1500)),80+k*70)},quack:()=>{tone(700,.12,'sawtooth',.06,400);setTimeout(()=>tone(650,.14,'sawtooth',.06,350),150)},plop:()=>tone(240,.06,'sine',.05,120),
  good:()=>{tone(660,.1,'square',.05);setTimeout(()=>tone(990,.15,'square',.05),70)},bad:()=>tone(240,.35,'sawtooth',.06,70),join:()=>tone(440,.12,'triangle',.08,880),tick:()=>tone(880,.08,'square',.05),
  boom:()=>{if(!AC||muted)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=noiseBuf;g.gain.value=.35;s.connect(g).connect(AC.destination);s.start();tone(90,.5,'sine',.25,30)},
  event:()=>{tone(330,.12,'square',.05);setTimeout(()=>tone(262,.12,'square',.05),110);setTimeout(()=>tone(392,.22,'square',.05),220)}};
@@ -145,6 +146,7 @@ function playFx(k,x,y,v){
  if(k==='bonk'){sfx('bonk');shake=Math.max(shake,8);burst(x,y,10,['#fff','#ffd23f'],300,6)}
  else if(k==='boom'){shake=18;sfx('boom');burst(x,y,34,['#ffd23f','#ff7b2e','#ff3b2e','#4a4a4a'],460,9);parts.push({ring:1,x,y,life:.35,max:.35})}
  else if(k==='sploosh'){shake=Math.max(shake,10);sfx('sploosh');float(x,y-50,'SPLOOSH! +3','#c6f07c');burst(x,y,30,['#9bd35a','#c6f07c','#fff','#6aa83a'],420,9)}
+ else if(k==='hic'){sfx('hic');float(x,y,'hic!','#fff')}
  else if(k==='say'){const e=EV[Math.round(v)];if(e)speak('The Ladle decrees: '+e.n)}
  else if(k==='dunk'||k==='dunk0'){v=Math.round(v);float(x,y-50,(v>0?'+':'')+v,k==='dunk0'?'#bbb':v>0?'#fff':'#ff5a5a');burst(x,y,14,['#9bd35a','#c6f07c','#fff'],260,6)}
  else sfx(k)}
@@ -154,13 +156,16 @@ function tickFx(dt){for(const q of parts){q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;i
 /* ---------- input & lobby ---------- */
 const keys=new Set(),gameCodes=new Set(['Space']);KB.forEach(k=>[k.u,k.d,k.l,k.r,...k.g,...k.s].forEach(c=>gameCodes.add(c)));
 let slots=Array(MAX).fill(null),state='lobby';
-const net={role:'solo',peer:null,me:null,code:'',conns:new Map(),conn:null,status:'',seats:[],mySeat:-1,gc:0,sc:0,pg:false,ps:false,lastIn:'',fresh:false,note:'',sendT:0};
+const net={role:'solo',peer:null,me:null,code:'',conns:new Map(),conn:null,status:'',seats:[],mySeat:-1,gc:0,sc:0,uc:0,pu:false,ctrl:-1,pg:false,ps:false,lastIn:'',fresh:false,note:'',sendT:0};
 addEventListener('keydown',e=>{if(gameCodes.has(e.code)&&!(e.target.tagName==='BUTTON'&&(e.code==='Enter'||e.code==='Space')))e.preventDefault();audioInit();if(!e.repeat)onKey(e.code);keys.add(e.code)});
 addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
 stage.addEventListener('pointerdown',()=>{stage.focus();audioInit()});
 function onKey(c){if(net.role==='client')return;
- if(state==='lobby'){KB.forEach((k,i)=>{if(k.g.includes(c))join({kind:'kb',k:i});if(k.s.includes(c))leave(s=>s.kind==='kb'&&s.k===i)});if(c==='Space')startGame()}
+ if(state==='lobby'){KB.forEach((k,i)=>{if(k.g.includes(c))knock('kb'+i,{kind:'kb',k:i});if(k.s.includes(c))leave(s=>s.kind==='kb'&&s.k===i)});if(c==='Space')startGame()}
  else if(state==='over'&&c==='Space')startGame()}
+const knocks={};
+function knock(id,d){if(slots.some(s=>s&&s.kind===d.kind&&s.k===d.k))return;const n=performance.now(),k=knocks[id]||(knocks[id]={c:0,t:0});if(n-k.t>1500)k.c=0;k.c++;k.t=n;
+ if(k.c>=3){k.c=0;$('knock').textContent='';join(d)}else{sfx('plop');$('knock').textContent=k.c===1?'Knock\u2026 (2 more)':'Knock knock\u2026 (1 more)'}}
 function join(d){if(d.kind!=='bot'&&slots.some(s=>s&&s.kind===d.kind&&s.k===d.k))return;const i=slots.indexOf(null);if(i<0)return;slots[i]=d;fx('join');renderSlots()}
 function leave(f){const i=slots.findIndex(s=>s&&f(s));if(i>=0){slots[i]=null;renderSlots()}}
 let slotsHTML='';
@@ -172,7 +177,7 @@ function renderSlots(){let L;if(net.role!=='client'&&state!=='play'&&pots.length
 function renderOverlays(){const cl=net.role==='client';$('lobbyBtns').classList.toggle('hide',cl);$('overBtns').classList.toggle('hide',cl);$('overWait').classList.toggle('hide',!cl);
  $('lobbyTitle').textContent=cl?'You’re in!':net.role==='host'?'Hosting: who’s cooking?':'Who’s cooking?';
  $('lobbyHint').innerHTML=cl?'Waiting for the host to start. Click the stage so it hears you, then drive with <kbd>WASD</kbd> or <kbd>Arrows</kbd>, grab with <kbd>F</kbd> or <kbd>Shift</kbd>, shove with <kbd>G</kbd> or <kbd>Ctrl</kbd>, or use a gamepad.'
-  :(net.role==='host'?'Friends who open your link land here automatically. ':'')+'Click here first, then press a grab key to join: <kbd>F</kbd> <kbd>O</kbd> <kbd>Right Shift</kbd> or gamepad <kbd>A</kbd>'}
+  :(net.role==='host'?'Friends who open your link land here automatically. ':'')+'Click here first. To join, press your grab key <b>three times</b>: <kbd>F</kbd> <kbd>O</kbd> <kbd>Right Shift</kbd> or gamepad <kbd>A</kbd>. The kitchen needs to know you mean it.'}
 $('addBot').onclick=()=>{audioInit();join({kind:'bot'})};
 $('clear').onclick=()=>{slots=slots.map(s=>s&&s.kind==='net'?s:null);renderSlots()};
 $('start').onclick=()=>{audioInit();startGame()};
@@ -183,18 +188,18 @@ function show(id){for(const o of ['lobby','over'])$(o).classList.toggle('hide',o
 const padPrev={};
 function pads(){try{return navigator.getGamepads?[...navigator.getGamepads()]:[]}catch(e){return[]}}
 function pollPads(){for(const gp of pads()){if(!gp)continue;const b=gp.buttons.map(x=>x.pressed),pr=padPrev[gp.index]||[],edge=k=>b[k]&&!pr[k];padPrev[gp.index]=b;if(net.role==='client')continue;
- if(state==='lobby'){if(edge(0))join({kind:'pad',k:gp.index});if(edge(1))leave(s=>s.kind==='pad'&&s.k===gp.index);if(edge(9))startGame()}
+ if(state==='lobby'){if(edge(0))knock('pad'+gp.index,{kind:'pad',k:gp.index});if(edge(1))leave(s=>s.kind==='pad'&&s.k===gp.index);if(edge(9))startGame()}
  else if(state==='over'&&(edge(9)||edge(0)))startGame()}}
 function padIn(gp){const b=i=>gp.buttons[i]&&gp.buttons[i].pressed;let x=gp.axes[0]||0,y=gp.axes[1]||0;if(Math.hypot(x,y)<.25)x=y=0;x+=b(15)-b(14);y+=b(13)-b(12);return{x,y,g:b(0),s:b(2)||b(1)||b(5)}}
-function readInput(p){const s=p.slot;
+function readInput(p){const src=ev==='swap'&&P.length>1?P[(P.indexOf(p)+swapK)%P.length]:p,s=src.slot;
  if(s.kind==='kb'){const k=KB[s.k],h=c=>keys.has(c);return{x:h(k.r)-h(k.l),y:h(k.d)-h(k.u),g:k.g.some(h),s:k.s.some(h)}}
  if(s.kind==='pad'){const gp=pads()[s.k];return gp?padIn(gp):{x:0,y:0,g:0,s:0}}
  if(s.kind==='net'){const c=net.conns.get(s.k),i=c&&c.inp;if(!i||typeof i!=='object')return{x:0,y:0,g:0,s:0};
-  const gc=num(i.g),scn=num(i.s);if(p.lgc==null){p.lgc=gc;p.lsc=scn}const g=gc!==p.lgc,sv=scn!==p.lsc;p.lgc=gc;p.lsc=scn;return{x:cl(i.x),y:cl(i.y),g,s:sv}}
+  const gc=num(i.g),scn=num(i.s),uc=num(i.u);if(src.lgc==null){src.lgc=gc;src.lsc=scn;src.luc=uc}const tg=gc!==src.lgc,sv=scn!==src.lsc,tu=uc!==src.luc;src.lgc=gc;src.lsc=scn;src.luc=uc;return{x:cl(i.x),y:tu?-1:cl(i.y),g:!!i.h||tg,s:sv}}
  return bot(p)}
 
 /* ---------- world (simulated on the host or solo) ---------- */
-let P=[],items=[],pots=[],tLeft=ROUND,cnt=0,ev=null,evT=0,nextEv=12,banner=0,spawnT=1,clock=0,wind={x:0,y:0},lastEv=null,itemId=0;
+let picky='tomato',swapK=0,P=[],items=[],pots=[],tLeft=ROUND,cnt=0,ev=null,evT=0,nextEv=12,banner=0,spawnT=1,clock=0,wind={x:0,y:0},lastEv=null,itemId=0;
 /* cauldron spots: 4 corners, then top/bottom middles (5-6 chefs), then left/right middles (7-8 chefs) */
 const POTS=[[130,130],[830,130],[130,476],[830,476],[480,118],[480,488],[100,303],[860,303]];
 const potCount=list=>{let hi=-1;list.forEach((s,i)=>{if(s)hi=i});return hi<4?4:hi<6?6:8};
@@ -202,7 +207,7 @@ const freshPots=(n=potCount(slots))=>POTS.slice(0,n).map(([x,y])=>({bx:x,by:y,x,
 function startGame(){if(state==='play'||net.role==='client'||!slots.some(Boolean))return;
  pots=freshPots();
  P=slots.map((s,i)=>s&&{i,slot:s,col:COLS[i],x:pots[i].bx+Math.sign(W/2-pots[i].bx)*80,y:pots[i].by+Math.sign(H/2-pots[i].by)*70,vx:0,vy:0,fx:i%2?-1:1,fy:0,r:22,hold:null,stun:0,dash:0,cd:0,score:0,bonks:0,sab:0,dunked:0,cdunks:0,soup:0,fly:0,cb:null,carry:null,esc:0,ct:0,scr:0,thrownBy:null,pg:0,ps:0,bob:0,ai:{}}).filter(Boolean);
- P.forEach(p=>pots[p.i].owner=p);items=[];parts=[];twist=false;tLeft=ROUND;cnt=3.5;ev=null;evT=0;nextEv=12;banner=0;spawnT=.5;state='play';show('none');fx('join')}
+ P.forEach(p=>{pots[p.i].owner=p;p.ang=Math.atan2(H/2-p.y,W/2-p.x);p.fx=Math.cos(p.ang);p.fy=Math.sin(p.ang);p.av=0;p.pu=false;p.holdT=0;p.hic=rnd(4,9)});items=[];parts=[];twist=false;tLeft=ROUND;cnt=3.5;ev=null;evT=0;nextEv=12;banner=0;spawnT=.5;state='play';show('none');fx('join')}
 function spawn(){const extra=Math.max(0,P.length-4)*2,lim=(ev==='bombs'||ev==='gold'?22:15)+extra;if(items.length>=lim)return;
  const ws=Object.entries(T).map(([k,v])=>[k,ev==='gold'&&k==='gold'?45:ev==='bombs'&&k==='bomb'?60:ev==='socks'&&k==='sock'?50:ev==='fish'&&k==='fish'?90:v.w]);let r=Math.random()*ws.reduce((a,b)=>a+b[1],0),t='tomato';for(const[k,w]of ws){if((r-=w)<0){t=k;break}}
  items.push({id:++itemId,t,x:rnd(A.x0+50,A.x1-50),y:rnd(A.y0+50,A.y1-50),z:rnd(380,460),vx:0,vy:0,vz:0,held:null,thrower:null,fuse:t==='bomb'?(ev==='bombs'?rnd(2.5,4):rnd(5,7)):0,spin:rnd(0,6),dead:false})}
@@ -216,43 +221,54 @@ function dunk(it,pot,by){it.dead=true;if(it.held){it.held.hold=null;it.held=null
  if(o)o.score+=pts;if(by&&o&&o!==by&&pts<0)by.sab++;
  fx(o?'dunk':'dunk0',pot.x,pot.y,pts);
  if(it.t==='bomb')explode(pot.x,pot.y);else fx(it.t==='duck'?'quack':pts>0?'good':'bad')}
-function grabOrThrow(p){
- if(p.carry){const q=p.carry;let near=null,nd=p.r+80;for(const pot of pots){const d=dist(p,pot);if(d<nd){nd=d;near=pot}}
-  p.carry=null;q.cb=null;q.esc=0;q.ct=0;if(near){dunkChef(q,near,p);return}
-  q.x=p.x+p.fx*(p.r+q.r+6);q.y=p.y+p.fy*(p.r+q.r+6);q.vx=p.fx*950+p.vx*.4;q.vy=p.fy*950+p.vy*.4;q.stun=1;q.fly=.45;q.thrownBy=p;fx('throw');fx('scream',q.x,q.y);return}
- if(p.hold){const it=p.hold;let near=null,nd=p.r+75;for(const pot of pots){const d=dist(p,pot);if(d<nd){nd=d;near=pot}}
-  if(near){dunk(it,near,p);p.hold=null;return}
-  p.hold=null;it.held=null;it.x=p.x+p.fx*(p.r+6);it.y=p.y+p.fy*(p.r+6);it.z=36;it.vx=p.fx*540+p.vx*.4;it.vy=p.fy*540+p.vy*.4;it.vz=270;it.thrower=p;fx('throw');return}
+function nearPot(p,R){let near=null,nd=p.r+R;for(const pot of pots){const d=dist(p,pot);if(d<nd){nd=d;near=pot}}return near}
+function letGo(p){const pw=Math.max(.15,1-p.holdT/2.5);
+ if(p.carry){const q=p.carry,near=nearPot(p,80);p.carry=null;q.cb=null;q.esc=0;q.ct=0;if(near){dunkChef(q,near,p);return}
+  q.x=p.x+p.fx*(p.r+q.r+6);q.y=p.y+p.fy*(p.r+q.r+6);q.vx=p.fx*950*pw+p.vx*.4;q.vy=p.fy*950*pw+p.vy*.4;q.stun=1;q.fly=.45*Math.max(.4,pw);q.thrownBy=p;fx('throw');fx('scream',q.x,q.y);return}
+ if(p.hold){const it=p.hold,near=nearPot(p,75);if(near){dunk(it,near,p);p.hold=null;return}
+  p.hold=null;it.held=null;it.x=p.x+p.fx*(p.r+6);it.y=p.y+p.fy*(p.r+6);it.z=36;it.vx=p.fx*600*pw+p.vx*.4;it.vy=p.fy*600*pw+p.vy*.4;it.vz=110+170*pw;it.thrower=p;fx('throw')}}
+function grab(p){if(p.hold||p.carry)return;p.holdT=0;
  let best=null,bd=p.r+28;for(const it of items){if(it.held||it.dead||it.z>26)continue;const d=dist(p,it);if(d<bd){bd=d;best=it}}
  let cq=null,cd=p.r+30;for(const q of P){if(q===p||q.cb||q.carry||q.fly>0)continue;const d=dist(p,q)-q.r;if(d<cd){cd=d;cq=q}}
  if(cq&&(!best||cd<bd-p.r)){drop(cq);p.carry=cq;cq.cb=p;cq.esc=0;cq.ct=0;cq.scr=0;cq.stun=0;fx('grab');fx('scream',cq.x,cq.y);return}
  if(best){best.held=p;best.thrower=null;p.hold=best;fx(best.t==='duck'?'quack':'grab')}}
 function hit(a,b,nx,ny){b.vx+=nx*760;b.vy+=ny*760;b.stun=.75;drop(b);a.dash=0;a.vx*=.3;a.vy*=.3;a.bonks++;fx('bonk',(a.x+b.x)/2,(a.y+b.y)/2)}
-function bot(p){const a=p.ai;a.t=(a.t||0)-1/60;let tx=W/2,ty=H/2,want=false,sh=false;
- if(p.cb)return{x:0,y:0,g:Math.random()<.12&&!p.pg,s:false};
- if(p.carry){const pot=pots[p.i]||pots[0];tx=pot.x;ty=pot.y;if(dist(p,pot)<p.r+70)want=true}
+function bot(p){const a=p.ai;a.t=(a.t||0)-1/60;let tx=W/2,ty=H/2,grabNow=false,letgo=false,sh=false;
+ if(p.cb)return{x:0,y:0,g:Math.random()<.5,s:Math.random()<.1};
+ if(p.carry){const pot=pots[p.i]||pots[0];tx=pot.x;ty=pot.y;if(dist(p,pot)<p.r+70)letgo=true}
  else if(p.hold){if(a.pot==null){const others=pots.filter((q,i)=>i!==p.i&&q.owner);const bad=worth(p.hold.t)<0;a.pot=bad?pots.indexOf(others.length?pickA(others):pots[(p.i+1)%pots.length]):p.i}
-  const pot=pots[a.pot];tx=pot.x;ty=pot.y;if(dist(p,pot)<p.r+60)want=true;if(p.hold.t==='bomb'&&p.hold.fuse<1)want=true}
+  const pot=pots[a.pot]||pots[0];tx=pot.x;ty=pot.y;if(dist(p,pot)<p.r+60)letgo=true;if(p.hold.t==='bomb'&&p.hold.fuse<1)letgo=true}
  else{a.pot=null;if(!a.it||a.it.dead||a.it.held||a.t<0){a.t=rnd(.4,.9);let best=null,bd=1e9;for(const it of items){if(it.held||it.dead||it.z>150)continue;if(it.t==='bomb'&&(it.fuse<2||Math.random()<.6))continue;const d=dist(p,it)+(worth(it.t)<0?120:0)-worth(it.t)*25;if(d<bd){bd=d;best=it}}a.it=best}
-  if(a.it){tx=a.it.x;ty=a.it.y;if(dist(p,a.it)<p.r+20)want=true}}
- for(const q of P)if(q!==p&&!q.cb&&dist(p,q)<70&&Math.random()<.03){if(!p.hold&&!p.carry&&Math.random()<.5)want=true;else sh=true;tx=q.x;ty=q.y}
- const dx=tx-p.x,dy=ty-p.y,m=Math.hypot(dx,dy)||1,j=.85+Math.sin(clock*3+p.i)*.15;
- return{x:dx/m*j,y:dy/m*j,g:want&&!p.pg,s:sh}}
+  if(a.it){tx=a.it.x;ty=a.it.y;if(dist(p,a.it)<p.r+20)grabNow=true}}
+ for(const q of P)if(q!==p&&!q.cb&&dist(p,q)<70&&Math.random()<.03){if(!p.hold&&!p.carry&&Math.random()<.5)grabNow=true;else sh=true}
+ const g=(p.hold||p.carry)?!letgo:(grabNow&&!p.pg);
+ let d=Math.atan2(ty-p.y,tx-p.x)-p.ang;d=Math.atan2(Math.sin(d),Math.cos(d));const far=Math.hypot(tx-p.x,ty-p.y)>p.r+14;let x=0,y=0;
+ if(far&&Math.abs(d)>2.3){const b=d>0?d-Math.PI:d+Math.PI;x=Math.abs(b)>.3?Math.sign(b):0;y=1}
+ else{x=Math.abs(d)>.2?Math.sign(d):0;if(far&&Math.abs(d)<.8)y=Math.floor(clock*15+p.i*.37)%2?-1:0}
+ return{x,y,g,s:sh}}
 function update(dt){clock+=dt;if(cnt>0){const c0=Math.ceil(cnt);cnt-=dt;if(Math.ceil(cnt)!==c0&&cnt>0)fx('tick');return}
  tLeft-=dt;if(tLeft<=0){tLeft=0;return endGame()}
- if(ev){evT-=dt;if(evT<=0){ev=null;nextEv=rnd(5,8)}}else if((nextEv-=dt)<=0&&tLeft>6){const e=pickA(EV.filter(x=>x.id!==lastEv));ev=e.id;lastEv=e.id;evT=8;banner=2.4;fx('event');fx('say',0,0,EVI.indexOf(e.id));const a=rnd(0,6.28);wind={x:Math.cos(a)*750,y:Math.sin(a)*750}}
+ if(ev){evT-=dt;if(evT<=0){ev=null;nextEv=rnd(5,8)}}else if((nextEv-=dt)<=0&&tLeft>6){const e=pickA(EV.filter(x=>x.id!==lastEv));ev=e.id;lastEv=e.id;evT=8;banner=2.4;fx('event');fx('say',0,0,EVI.indexOf(e.id));if(ev==='swap')swapK=P.length>1?1+Math.floor(Math.random()*(P.length-1)):0;if(ev==='picky')picky=pickA(['tomato','carrot','fish','brick','duck']);const a=rnd(0,6.28);wind={x:Math.cos(a)*750,y:Math.sin(a)*750}}
  banner=Math.max(0,banner-dt);
  if((spawnT-=dt)<=0){spawn();spawnT=ev==='bombs'||ev==='gold'?.3:Math.max(.45,.95-(ROUND-tLeft)*.005)*4/Math.max(4,P.length)}
  pots.forEach((pt,i)=>{let tx=pt.bx,ty=pt.by;if(ev==='move'){tx=pt.bx+Math.sin(clock*1.3+i*1.7)*120;ty=pt.by+Math.cos(clock*1.1+i*2.3)*70}
   else if(ev==='flee'){tx=pt.x;ty=pt.y;let n=null,nd=1e9;for(const p of P){const d=dist(p,pt);if(d<nd){nd=d;n=p}}if(n&&nd<230){tx=pt.x+(pt.x-n.x)/(nd||1)*90;ty=pt.y+(pt.y-n.y)/(nd||1)*90}tx=Math.max(A.x0+50,Math.min(A.x1-50,tx));ty=Math.max(A.y0+50,Math.min(A.y1-50,ty))}
   const k=Math.min(1,dt*3);pt.x+=(tx-pt.x)*k;pt.y+=(ty-pt.y)*k});
- for(const p of P){const inp=readInput(p),g=inp.g&&!p.pg,s=inp.s&&!p.ps;p.pg=inp.g;p.ps=inp.s;p.soup=Math.max(0,p.soup-dt);
+ for(const p of P){const inp=readInput(p),g=inp.g&&!p.pg,gr=!inp.g&&p.pg,s=inp.s&&!p.ps;p.pg=inp.g;p.ps=inp.s;p.soup=Math.max(0,p.soup-dt);
   if(p.cb){const c=p.cb;if(g||s)p.esc++;p.ct+=dt;p.x=c.x;p.y=c.y;p.vx=c.vx;p.vy=c.vy;if((p.scr-=dt)<=0){p.scr=.8;fx('scream',p.x,p.y)}if(p.esc>=8||p.ct>4)release(c,true);continue}
   if(ev==='reverse'&&p.slot.kind!=='bot'){inp.x=-inp.x;inp.y=-inp.y}
   if(p.fly>0){p.fly-=dt;if(p.thrownBy){const pot=pots.find(q=>dist(q,p)<50);if(pot){dunkChef(p,pot,p.thrownBy);continue}}if(p.fly<=0)p.thrownBy=null}
   p.stun=Math.max(0,p.stun-dt);p.cd=Math.max(0,p.cd-dt);p.dash=Math.max(0,p.dash-dt);let ax=0,ay=0;
-  if(p.stun<=0){let m=Math.hypot(inp.x,inp.y);if(m>1){inp.x/=m;inp.y/=m;m=1}if(m>.2){p.fx=inp.x/m;p.fy=inp.y/m}const slow=(p.carry?.6:1)*(p.hold&&p.hold.t==='brick'?.4:1);ax=inp.x*1500*slow;ay=inp.y*1500*slow;
-   if(s&&p.cd<=0){p.vx+=p.fx*640;p.vy+=p.fy*640;p.dash=.22;p.cd=.85;fx('dash')}if(g)grabOrThrow(p)}
+  if(p.hold||p.carry)p.holdT+=dt;
+  if(p.stun<=0&&p.fly<=0){const slow=(p.carry?.6:1)*(p.hold&&p.hold.t==='brick'?.4:1),up=inp.y<-.5,dn=inp.y>.5;
+   p.av+=(cl(inp.x)*4.6-p.av)*Math.min(1,dt*10);
+   if(up&&!p.pu){p.vx+=p.fx*175*slow;p.vy+=p.fy*175*slow}p.pu=up;
+   if(up){ax=p.fx*260*slow;ay=p.fy*260*slow}if(dn){ax=-p.fx*1100*slow;ay=-p.fy*1100*slow}
+   if(s&&p.cd<=0){p.vx-=p.fx*700;p.vy-=p.fy*700;p.dash=.22;p.cd=.85;fx('dash')}
+   if(g)grab(p);if(gr)letGo(p)}
+  else{p.av=p.stun>0?9:p.av*.9;p.pu=false}
+  p.ang+=p.av*dt;p.fx=Math.cos(p.ang);p.fy=Math.sin(p.ang);
+  if((p.hic-=dt)<=0){p.hic=rnd(4,10);const ha=rnd(0,6.28);p.vx+=Math.cos(ha)*380;p.vy+=Math.sin(ha)*380;fx('hic',p.x,p.y-p.r*2.2);if(Math.random()<.3)drop(p)}
   if(ev==='wind'){ax+=wind.x;ay+=wind.y}
   p.vx+=ax*dt;p.vy+=ay*dt;const f=Math.exp(-(ev==='grease'?.55:6.5)*dt);p.vx*=f;p.vy*=f;
   const sp=Math.hypot(p.vx,p.vy);if(sp>720){p.vx*=720/sp;p.vy*=720/sp}
@@ -289,7 +305,7 @@ function renderResults(){const r=[...P].sort((a,b)=>b.score-a.score);if(!r.lengt
 const PFX='soupriot-',ABC='abcdefghjkmnpqrstuvwxyz23456789',CODE=/^[a-z0-9]{4,12}$/;
 function snap(){const r=Math.round;return{s:state,t:r(tLeft*10),c:r(cnt*10),e:ev?EVI.indexOf(ev):-1,et:r(evT*10),bn:r(banner*10),w:[r(wind.x),r(wind.y)],
  pt:pots.map(q=>[r(q.x),r(q.y)]),
- p:P.map(p=>[p.i,r(p.x),r(p.y),r(p.vx),r(p.vy),r(p.fx*100),r(p.fy*100),r(p.r),p.stun>0?1:0,p.dash>0?1:0,p.hold?TK.indexOf(p.hold.t):-1,p.hold?r(p.hold.fuse*10):0,p.score,p.bonks,p.sab,p.slot.kind==='bot'?1:0,p.cb?p.cb.i:-1,p.soup>0?1:0,r(p.fly*100),p.dunked,p.cdunks]),tw:twist?1:0,
+ p:P.map(p=>[p.i,r(p.x),r(p.y),r(p.vx),r(p.vy),r(p.fx*100),r(p.fy*100),r(p.r),p.stun>0?1:0,p.dash>0?1:0,p.hold?TK.indexOf(p.hold.t):-1,p.hold?r(p.hold.fuse*10):0,p.score,p.bonks,p.sab,p.slot.kind==='bot'?1:0,p.cb?p.cb.i:-1,p.soup>0?1:0,r(p.fly*100),p.dunked,p.cdunks]),tw:twist?1:0,sw:ev==='swap'?swapK:0,
  it:items.filter(i=>!i.held).slice(0,32).map(i=>[i.id,TK.indexOf(i.t),r(i.x),r(i.y),r(i.z),r(i.fuse*10)]),
  fx:fxQ.slice(),seats:slots.map(s=>!s?0:s.kind==='net'?'n:'+s.k:s.kind==='bot'?'b':'l')}}
 function hostSend(dt){net.sendT-=dt;if(net.sendT>0)return;net.sendT=1/30;if(!net.conns.size)return;const g=snap();for(const c of net.conns.values())if(c.open)try{c.conn.send({g})}catch(e){}}
@@ -310,7 +326,7 @@ function applySnap(g){if(!g||typeof g!=='object'||g===lastG)return;lastG=g;const
   p.vx=num(a[3]);p.vy=num(a[4]);p.fx=num(a[5])/100;p.fy=num(a[6])/100;p.r=num(a[7])||22;p.stun=a[8]?1:0;p.dash=a[9]?1:0;
   const ht=TK[num(a[10])];p.hold=num(a[10])>=0&&ht?{t:ht,spin:p.hold&&p.hold.t===ht?p.hold.spin:0,fuse:num(a[11])/10}:null;
   p.score=num(a[12]);p.bonks=num(a[13]);p.sab=num(a[14]);p.slot={kind:a[15]?'bot':'other'};p.cb=num(a[16])>=0?1:null;p.soup=num(a[17]);p.fly=num(a[18])/100;p.dunked=num(a[19]);p.cdunks=num(a[20]);np.push(p)}
- P=np;pots.forEach((q,k)=>q.owner=P.find(p=>p.i===k)||null);
+ P=np;{const sw=num(g.sw),mi=P.findIndex(p=>p.i===net.mySeat),n=P.length;net.ctrl=mi<0?-1:(sw&&n>1?P[((mi-sw)%n+n)%n].i:net.mySeat)}pots.forEach((q,k)=>q.owner=P.find(p=>p.i===k)||null);
  const ni={};items=(Array.isArray(g.it)?g.it:[]).slice(0,30).filter(Array.isArray).map(a=>{const id=num(a[0]);const it=cI[id]||{id,x:num(a[2]),y:num(a[3]),z:num(a[4]),spin:rnd(0,6)};
   it.t=TK[num(a[1])]||'tomato';it.tx=num(a[2]);it.ty=num(a[3]);it.tz=num(a[4]);it.fuse=num(a[5])/10;it.held=null;ni[id]=it;return it});cI=ni;
  const fl=(Array.isArray(g.fx)?g.fx:[]).filter(Array.isArray);
@@ -326,8 +342,8 @@ function clientInput(){const h=c=>keys.has(c);let x=0,y=0,g=false,s=false;
  for(const k of KB){x+=h(k.r)-h(k.l);y+=h(k.d)-h(k.u);g=g||k.g.some(h);s=s||k.s.some(h)}
  g=g||h('ShiftLeft');s=s||h('ControlLeft');
  for(const gp of pads()){if(!gp)continue;const i=padIn(gp);x+=i.x;y+=i.y;g=g||i.g;s=s||i.s}
- if(g&&!net.pg)net.gc++;if(s&&!net.ps)net.sc++;net.pg=g;net.ps=s;
- const inp={x:+cl(x).toFixed(2),y:+cl(y).toFixed(2),g:net.gc,s:net.sc},key=JSON.stringify(inp);
+ if(g&&!net.pg)net.gc++;if(s&&!net.ps)net.sc++;net.pg=g;net.ps=s;const up=y<-.5;if(up&&!net.pu)net.uc++;net.pu=up;
+ const inp={x:+cl(x).toFixed(2),y:+cl(y).toFixed(2),g:net.gc,s:net.sc,u:net.uc,h:g?1:0},key=JSON.stringify(inp);
  if(key!==net.lastIn&&net.conn&&net.conn.open){net.lastIn=key;try{net.conn.send({inp})}catch(e){}}}
 function resetLocal(){state='lobby';P=[];items=[];parts=[];pots=freshPots(4);cP={};cI={};lastG=null;net.seats=[];net.mySeat=-1;net.lastIn=''}
 function newPeer(id){if(typeof window.Peer!=='function'){net.note='Online play couldn\u2019t load. Check your internet connection and reload.';renderNet();return null}
@@ -343,7 +359,7 @@ function hostGame(){if(net.role!=='solo')return;const code=Array.from({length:6}
  if(state!=='play'){state='lobby';show('lobby')}renderOverlays();renderSlots();renderNet()}
 function stopHosting(){const pr=net.peer;net.peer=null;if(pr)try{pr.destroy()}catch(e){}net.conns.clear();net.role='solo';net.status='';slots=slots.map(s=>s&&s.kind==='net'?null:s);if(state==='play'){state='lobby';show('lobby')}renderOverlays();renderSlots();renderNet()}
 function joinHost(code){if(net.role==='host')stopHosting();if(net.peer)leaveGame();const pr=newPeer();if(!pr)return;
- net.role='client';net.peer=pr;net.code=code;net.status='connecting';net.fresh=true;net.note='';net.gc=net.sc=0;resetLocal();show('lobby');renderOverlays();renderSlots();renderNet();
+ net.role='client';net.peer=pr;net.code=code;net.status='connecting';net.fresh=true;net.note='';net.gc=net.sc=net.uc=0;net.pu=false;resetLocal();show('lobby');renderOverlays();renderSlots();renderNet();
  const fail=msg=>{if(net.peer===pr)leaveGame(msg)};
  const to=setTimeout(()=>{if(net.peer===pr&&net.status!=='in')fail('Couldn\u2019t reach that game. Check the link, or ask the host for a new one.')},15000);
  pr.on('open',id=>{if(net.peer!==pr)return;net.me=id;const conn=pr.connect(PFX+code,{serialization:'json'});net.conn=conn;
@@ -395,10 +411,11 @@ function drawPot(pt){const o=pt.owner,same=ev==='same';ctx.save();ctx.translate(
  ctx.fillStyle=o?'#8fca4f':'#77715f';circ(ctx,0,0,33);ctx.fillStyle=o?'#b5e36f':'#8f8973';
  for(let k=0;k<5;k++){const ph=(clock*1.4+k*.37)%1,a=k*1.9+pt.bx;circ(ctx,Math.cos(a)*16,Math.sin(a)*14,2+ph*5)}ctx.restore();
  label(same?'???':o?`${CN[o.i]}: ${Math.round(o.score)}`:'Nobody\u2019s pot',pt.x,pt.y-62,o?20:15,o&&!same?o.col:'#ddd')}
-function drawChef(p){const same=ev==='same',col=same?'#bdbdbd':p.col,sp=Math.hypot(p.vx,p.vy),st=Math.min(.22,sp/1700),ang=Math.atan2(p.vy,p.vx),r=p.r,mine=net.role==='client'&&p.i===net.mySeat,lift=p.cb?r*2.4:0;
+function drawChef(p){const same=ev==='same',col=same?'#bdbdbd':p.col,sp=Math.hypot(p.vx,p.vy),st=Math.min(.22,sp/1700),ang=Math.atan2(p.vy,p.vx),r=p.r,mine=net.role==='client'&&p.i===net.ctrl,lift=p.cb?r*2.4:0;
  ctx.save();ctx.translate(p.x,p.y);
  if(p.cb){ctx.translate(0,-lift);ctx.rotate(Math.PI/2+Math.sin(clock*18+p.i)*.4)}
  else{ctx.fillStyle='rgba(0,0,0,.28)';ell(ctx,0,r*.55,r*1.05,r*.42);
+  {const ux=p.fx,uy=p.fy*.6,bx=ux*(r+12),by=uy*(r+12)+r*.55;ctx.fillStyle=col;ctx.globalAlpha=.85;ctx.beginPath();ctx.moveTo(bx+ux*10,by+uy*10);ctx.lineTo(bx-uy*8,by+ux*8*.6);ctx.lineTo(bx+uy*8,by-ux*8*.6);ctx.closePath();ctx.fill();ctx.globalAlpha=1}
   if(mine){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.setLineDash([6,5]);ctx.beginPath();ctx.ellipse(0,r*.55,r*1.3,r*.55,0,0,7);ctx.stroke();ctx.setLineDash([])}
   ctx.translate(0,-Math.abs(Math.sin(p.bob))*4-r*.2-(p.fly>0?Math.sin(Math.min(1,p.fly/.45)*Math.PI)*45:0));if(p.fly>0)ctx.rotate(clock*14)}
  ctx.save();ctx.rotate(ang);ctx.scale(1+st,1-st);ctx.rotate(-ang);const g=ctx.createRadialGradient(-r*.35,-r*.4,r*.1,0,0,r);g.addColorStop(0,'#fff');g.addColorStop(.25,col);g.addColorStop(1,shadeCol(col));ctx.fillStyle=g;circ(ctx,0,0,r);ctx.restore();

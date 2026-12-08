@@ -7,10 +7,15 @@
 #screen{padding:clamp(16px,4vw,64px);background:linear-gradient(90deg,#101c22fc,#111a20df 38%,#151c2140 70%,transparent)}.card{width:min(510px,98%)}h1{font-size:clamp(55px,8vw,108px);margin:13px 0}h2{font-size:clamp(24px,3vw,40px)}p{margin:8px 0 13px;font-size:15px}.buttons,form{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:7px 0}.small,form button{box-shadow:none;padding:8px 11px;background:#2a454c;color:#ffdf94;font-size:12px;border:1px solid #506568}input{max-width:9em;background:#13252c;color:#fff2c4;padding:8px;border:1px solid #637d7a;text-transform:uppercase;font:bold 13px monospace}.controls,#roster,#netnote{font:13px/1.45 monospace;margin:8px 0}#roster{color:#ffdb95}#netnote{color:#b4d9cd}.pane{position:absolute;bottom:20px;left:16px;width:calc(100% - 32px);pointer-events:none;font:bold clamp(12px,1.4vw,18px) monospace}.pane b,.pane span{display:table;padding:4px 8px;background:#152126d9}.pane span:empty{display:none}.pane i{position:fixed;top:50%;left:50%;width:5px;height:5px;background:#fff0cf;box-shadow:0 0 0 1px #151d23;border-radius:50%}.split #pane0{bottom:calc(50% + 10px)}.split #pane0 i{top:25%}.split #pane1 i{top:75%}.split #pane1{bottom:10px}#rules{display:block;font:bold 12px monospace}#ticket{top:8px;left:10px;padding:6px 12px}#status{top:8px;right:10px}#touch{bottom:68px}
 @media(max-height:590px){#screen{align-items:flex-start}h1 span{display:inline}h1{font-size:40px}.controls{font-size:11px}}
 #roomLink{max-width:none;width:min(100%,32em);text-transform:none}#inGameRoom{position:absolute;right:12px;top:54px;pointer-events:auto;font:700 12px monospace;padding:6px 10px;background:#22383c;color:#ffe6a2;box-shadow:none}
+
+#wardrobe{color:#ffefcd;background:#192c32;border:2px solid #deb16e;border-radius:12px;padding:20px;width:min(420px,92vw);box-shadow:0 14px 60px #101b20}
+#wardrobe::backdrop{background:#101b20c9}#wardrobe form{display:grid;grid-template-columns:105px minmax(0,1fr);gap:12px}#wardrobe h2,#wardrobe .buttons{grid-column:1/-1;margin:0}#wardrobe canvas{grid-row:2/5;width:105px;height:154px;align-self:center;background:#30474c;border-radius:9px}
+#wardrobe label{display:grid;gap:3px;font:bold 12px monospace}#wardrobe input,#wardrobe select{width:100%;max-width:none;background:#101e25;color:#ffe9c3;border:1px solid #678186;padding:7px;font:15px system-ui;text-transform:none}
+#dressGame{pointer-events:auto;position:absolute;right:12px;bottom:54px}.buttons{align-items:center}
 </style></head><body><main><canvas id="view" aria-label="First-person kitchen" tabindex="0"></canvas>
-<div id="hud" hidden><div id="ticket"><small id="round"></small><b id="order"></b><span id="rules"></span></div><div id="status"></div><button id="inGameRoom" hidden></button><div class="pane" id="pane0"><b></b><span></span><i></i></div><div class="pane" id="pane1" hidden><b></b><span></span><i></i></div></div>
-<section id="screen"><div class="card"><div class="mark">SOUP DIVISION / COMPETITIVE CATERING</div><h1>SOUP<span>RIOT</span></h1><h2 id="heading"></h2><p id="brief"></p><div id="roster"></div><button id="start"></button><div class="buttons"><button class="small" id="split"></button><button class="small" id="bot">Add bot</button><button class="small" id="host">Host online</button><button class="small" id="share">Copy invite</button><input id="roomLink" aria-label="Share this room link" readonly hidden><button class="small" id="leave">Leave room</button></div><form id="joinform"><input id="code" maxlength="6" aria-label="Room code" placeholder="Room code" autocomplete="off"><button>Join room</button></form><div id="netnote" role="status"></div><div class="controls"><b>P1</b> WASD move · mouse or Z/C turn · E grab/dunk · Space bonk<br><b>Couch P2</b> ↑↓ move · ←→ turn · Enter grab/dunk · right Shift bonk<br><b>Controller</b> left stick move · right stick turn · A grab · X bonk</div></div></section>
-<div id="touch" hidden><div><button data-key="KeyA">◀</button><button data-key="KeyW">▲</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div><div><button data-key="KeyE">Grab</button><button data-key="Space">Clang</button></div></div><button id="sound" aria-label="Toggle sound">SOUND ON</button></main>
+<div id="hud" hidden><div id="ticket"><small id="round"></small><b id="order"></b><span id="rules"></span></div><div id="status"></div><button class="small" id="dressGame">Customize chef · V</button><button id="inGameRoom" hidden></button><div class="pane" id="pane0"><b></b><span></span><i></i></div><div class="pane" id="pane1" hidden><b></b><span></span><i></i></div></div>
+<section id="screen"><div class="card"><div class="mark">SOUP DIVISION / COMPETITIVE CATERING</div><h1>SOUP<span>RIOT</span></h1><h2 id="heading"></h2><p id="brief"></p><div id="roster"></div><button id="start"></button><div class="buttons"><button class="small" id="dress">Customize chef</button><button class="small" id="split"></button><button class="small" id="bot">Add bot</button><button class="small" id="host">Host online</button><button class="small" id="share">Copy invite</button><input id="roomLink" aria-label="Share this room link" readonly hidden><button class="small" id="leave">Leave room</button></div><form id="joinform"><input id="code" maxlength="6" aria-label="Room code" placeholder="Room code" autocomplete="off"><button>Join room</button></form><div id="netnote" role="status"></div><div class="controls"><b>P1</b> WASD move · mouse or Z/C turn · E grab/dunk · Space bonk<br><b>Couch P2</b> ↑↓ move · ←→ turn · Enter grab/dunk · right Shift bonk<br><b>Controller</b> left stick move · right stick turn · A grab · X bonk</div></div></section>
+<div id="touch" hidden><div><button data-key="KeyA">◀</button><button data-key="KeyW">▲</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div><div><button data-key="KeyE">Grab</button><button data-key="Space">Clang</button></div></div><button id="sound" aria-label="Toggle sound">SOUND ON</button></main><dialog id="wardrobe"><form id="outfit"><h2>Your chef</h2><canvas width="210" height="308" id="portrait" aria-label="Chef preview"></canvas><label>Chef name<input id="chefName" maxlength="18" placeholder="Chef name" autocomplete="off"></label><label>Jacket<select id="jacket"></select></label><label>Hat<select id="hat"><option value="toque">Chef’s toque</option><option value="crown">Soup royalty</option><option value="pan">Saucepan</option><option value="cap">Diner cap</option></select></label><div class="buttons"><button type="submit">Save chef</button><button type="button" id="cancelDress">Cancel</button></div></form></dialog>
 <script>/* PeerJS 1.5.4, MIT license. */
 /* Copyright (c) 2015 Michelle Bu and Eric Zhang, http://peerjs.com
 
@@ -63,9 +68,41 @@ let role='local',peer=null,uplink=null,mySeat=0,roomCode='',split=false,opening=
 const links=new Map(),inputs=new Map(),keys=new Set(),coarse=matchMedia('(pointer:coarse)').matches;
 let drag=null,notice='',locked=false,joinTimer=0;
 const chef=id=>chefs.find(p=>p.id===id);
-function addChef(id,kind){
+const hats=['toque','crown','pan','cap'];
+function outfit(raw,id){
+ const name=typeof raw?.name==='string'?raw.name.replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,18):'';
+ return {name:name||names[id],color:colors.includes(raw?.color)?raw.color:colors[id],hat:hats.includes(raw?.hat)?raw.hat:'toque'}
+}
+function savedOutfit(){try{return JSON.parse(localStorage.getItem('soup-riot-chef-v1'))}catch{return null}}
+function chefName(id){return chef(id)?.profile?.name||names[id]}
+function chefColor(id){return chef(id)?.profile?.color||colors[id]}
+const dialog=el('wardrobe');
+colors.forEach((color,i)=>el('jacket').add(new Option(['Apricot','Mint','Rose','Pistachio','Lavender','Blueberry','Lemon','Coral'][i],color)));
+function readOutfit(){return outfit({name:el('chefName').value,color:el('jacket').value,hat:el('hat').value},mySeat)}
+function portrait(){
+ const {hat,color}=readOutfit(),c=el('portrait').getContext('2d');c.clearRect(0,0,210,308);
+ function rect(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
+ rect(45,267,120,18,'#21343a');rect(60,244,36,28,'#16282e');rect(114,244,36,28,'#16282e');
+ rect(51,157,108,94,color);rect(66,89,78,71,'#e5daba');rect(79,112,11,12,'#23343a');rect(121,112,11,12,'#23343a');
+ if(hat==='toque'){rect(59,65,92,29,'#bcc9bf');rect(49,42,112,30,'#fff3cf')}
+ if(hat==='pan'){rect(58,59,92,33,'#92a5aa');rect(142,64,44,9,'#c6d1c9')}
+ if(hat==='cap'){rect(65,58,77,33,color);rect(56,82,108,10,color)}
+ if(hat==='crown'){rect(61,69,88,23,'#edb634');for(let i=0;i<3;i++)rect(61+i*36,47,16,24,'#ffda5d')}
+}
+function editChef(){
+ if(!chef(mySeat)||dialog.open)return;
+ const v=outfit(chef(mySeat).profile,mySeat);el('chefName').value=v.name;el('jacket').value=v.color;el('hat').value=v.hat;
+ keys.clear();if(document.pointerLockElement)document.exitPointerLock();portrait();dialog.showModal()
+}
+el('dress').onclick=el('dressGame').onclick=editChef;el('cancelDress').onclick=()=>dialog.close();
+el('outfit').oninput=portrait;el('outfit').onsubmit=e=>{e.preventDefault();const profile=readOutfit();
+ try{localStorage.setItem('soup-riot-chef-v1',JSON.stringify(profile))}catch{}
+ if(role==='guest'){if(uplink?.open)uplink.send({tag:'profile',profile})}else{chef(mySeat).profile=profile;broadcast();if(mode==='menu')showMenu()}
+ dialog.close();if(mode==='play')cv.focus()
+};
+function addChef(id,kind,profile){
  const [x,z]=spots[id];const p={id,kind,x,z:z+(z>0?-1.4:1.4),yaw:z>0?Math.PI:0,pitch:0,held:null,carried:-1,carrier:-1,wiggle:0,carryTime:0,score:0,pot:[],msg:'',msgT:0,cool:0,swing:0,bob:0,ai:0,stun:0,last:0};
- chefs.push(p);return p
+ p.profile=outfit(profile||(kind==='local'&&id===0?savedOutfit():null),id);chefs.push(p);return p
 }
 function firstFree(){return spots.findIndex((_,i)=>!chef(i))}
 function lobby(){phase='lobby';mode='menu';round=0;remaining=0;deck=[];chefs=[];addChef(0,'local');if(split)addChef(1,'local');showMenu()}
@@ -76,12 +113,12 @@ function tone(freq,duration=.12,end=freq,type='square'){
 function soundOn(){try{audio??=new AudioContext();audio.resume().catch(()=>{})}catch{}}
 function current(){return orders[deck[round]]||orders[0]}
 function points(t,w){return t===w?(w==='chef'?6:3):w==='chef'&&t==='tie'?2:-1}
-function result(){const highest=Math.max(...chefs.map(p=>p.score)),top=chefs.filter(p=>p.score===highest);return top.length===1?names[top[0].id]+' wins the cook-off!':'The Ladle declares a tie!'}
-function roster(){return chefs.map(p=>names[p.id]+(p.kind==='bot'?' (bot)':'')).join(' · ')}
+function result(){const highest=Math.max(...chefs.map(p=>p.score)),top=chefs.filter(p=>p.score===highest);return top.length===1?chefName(top[0].id)+' wins the cook-off!':'The Ladle declares a tie!'}
+function roster(){return chefs.map(p=>chefName(p.id)+(p.kind==='bot'?' (bot)':'')).join(' · ')}
 function showMenu(){
  const over=phase==='over',client=role==='guest';el('screen').hidden=false;el('hud').hidden=true;el('touch').hidden=true;
  el('heading').textContent=over?result():'The Ladle’s Cook-Off';
- el('brief').textContent=over?[...chefs].sort((a,b)=>b.score-a.score).map(p=>names[p.id]+'  ★'+p.score).join('   /   '):'Three ridiculous orders. Cook in your own pot, dump junk in someone else’s, or grab a rival and put the chef in the soup.';
+ el('brief').textContent=over?[...chefs].sort((a,b)=>b.score-a.score).map(p=>chefName(p.id)+'  ★'+p.score).join('   /   '):'Three ridiculous orders. Cook in your own pot, dump junk in someone else’s, or grab a rival and put the chef in the soup.';
  el('start').disabled=opening;el('start').hidden=client;el('start').textContent=over?'REMATCH →':role==='host'?'START ROOM MATCH →':split?'START SPLIT-SCREEN →':'PLAY LOCALLY →';
  el('split').hidden=client||phase!=='lobby';el('split').textContent=split?'Remove couch P2':'Add couch P2';
  el('bot').hidden=client||phase!=='lobby'||firstFree()<0;el('host').hidden=role!=='local'||over;el('joinform').hidden=role!=='local'||over;
@@ -101,7 +138,7 @@ function intoGame(){
 function start(){
  if(role==='guest')return;
  if(chefs.length===1)addChef(firstFree(),'bot');
- const seats=chefs.map(p=>[p.id,p.kind]);chefs=[];seats.forEach(([id,kind])=>addChef(id,kind));
+ const seats=chefs.map(p=>[p.id,p.kind,p.profile]);chefs=[];seats.forEach(([id,kind,profile])=>addChef(id,kind,profile));
  const pool=[0,1,2,3];deck=[];while(deck.length<3)deck.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
  round=0;remaining=32;phase='cook';inputs.clear();intoGame();soundOn();if(!coarse)lock();broadcast()
 }
@@ -123,7 +160,7 @@ function act(p){
  if(!ingredient){say(p,'Bring an ingredient. A friend counts.');return}
  owner.pot.push(ingredient);
  if(p.carried>=0){const q=chef(p.carried);release(p);q.x=-spots[q.id][0]*.5;q.z=0;say(q,'You were briefly soup.')}
- p.held=null;say(p,owner===p?'Added '+words[ingredient]:'Served '+names[owner.id]+' some '+words[ingredient]);return}
+ p.held=null;say(p,owner===p?'Added '+words[ingredient]:'Served '+chefName(owner.id)+' some '+words[ingredient]);return}
  if(p.carried>=0){release(p);return}
  if(o.type==='chef'){p.carried=o.id;const q=chef(o.id);q.carrier=p.id;q.wiggle=0;p.carryTime=4.5;say(q,'Mash grab to escape!');return}
  p.held=o.type;say(p,'Grabbed '+words[o.type])
@@ -175,9 +212,11 @@ function host(){
  live.on('error',()=>{if(live===peer)connectionError('Room service unavailable. Retry or play split-screen.')});
  live.on('open',()=>{if(live!==peer)return;clearTimeout(joinTimer);role='host';notice='Send the invite link. Friends can join while you cook.';opening=false;showMenu()});
  live.on('connection',c=>{c.on('open',()=>{if(live!==peer)return;const botSeat=chefs.find(p=>p.kind==='bot');const id=botSeat?.id??firstFree();if(id<0){c.send({tag:'reject',msg:'All eight seats are occupied by players.'});setTimeout(()=>c.close(),300);return}
- links.set(id,c);if(botSeat)botSeat.kind='remote';else addChef(id,'remote');
+ links.set(id,c);if(botSeat){botSeat.kind='remote';botSeat.profile=outfit(null,id)}else addChef(id,'remote');
  c.send({tag:'seat',id});broadcast();if(mode==='menu')showMenu();
- c.on('data',m=>{if(!m||links.get(id)!==c||phase!=='cook')return;const p=chef(id);if(!p)return;
+ c.on('data',m=>{if(!m||links.get(id)!==c)return;const p=chef(id);if(!p)return;
+ if(m.tag==='profile'){p.profile=outfit(m.profile,id);if(mode==='menu')showMenu();broadcast();return}
+ if(phase!=='cook')return;
  if(m.tag==='input'&&[m.f,m.s,m.yaw,m.pitch].every(Number.isFinite)){inputs.set(id,{f:Math.sign(m.f),s:Math.sign(m.s),yaw:m.yaw,pitch:Math.max(-.52,Math.min(.52,m.pitch))});p.yaw=m.yaw}
  if(m.tag==='grab')act(p);if(m.tag==='clang')clang(p)});
  c.on('close',()=>{if(live!==peer)return;links.delete(id);inputs.delete(id);const p=chef(id);if(p){if(phase==='lobby')chefs=chefs.filter(q=>q!==p);else p.kind='bot'}if(mode==='menu')showMenu();broadcast()})})})
@@ -190,7 +229,7 @@ function joinRoom(){
  live.on('error',err=>{if(live!==peer)return;connectionError(err.type==='peer-unavailable'?'That room is offline. Ask the host for their current invite.':'Could not connect to the room service. Retry in a regular browser tab.')});
  live.on('open',()=>{if(live!==peer)return;const c=uplink=live.connect('soupriot3d-'+code,{reliable:true});
  c.on('data',m=>{if(live!==peer||!m)return;if(m.tag==='reject'){connectionError(m.msg);return}
- if(m.tag==='seat'){mySeat=m.id;role='guest';roomCode=code;split=false;notice='';opening=false;clearTimeout(joinTimer);return}
+ if(m.tag==='seat'){mySeat=m.id;role='guest';roomCode=code;split=false;notice='';opening=false;clearTimeout(joinTimer);const profile=savedOutfit();if(profile)c.send({tag:'profile',profile});return}
  if(m.tag!=='world'||role!=='guest')return;const was=phase;if(was==='lobby'||was==='over')poses.clear();receivePoses(m.chefs);({phase,round,deck,remaining,chefs}=m);
  if(phase==='lobby'||phase==='over'){mode='menu';showMenu()}else if(was==='lobby'||was==='over')intoGame()});
  c.on('close',()=>{if(live===peer)connectionError('The host closed the room.')});c.on('error',()=>{if(live===peer)connectionError('Room connection interrupted.')})})
@@ -206,10 +245,10 @@ function inputFor(second,dt){
  const i={tag:'input',f,s,yaw:second?p.yaw:localYaw,pitch:second?0:localPitch};
  if(role==='guest'){if(netClock<=0&&uplink?.open)uplink.send(i)}else inputs.set(p.id,i)
 }
-function action(second,type){const p=chef(second?1:mySeat);if(!p)return;soundOn();tone(type==='grab'?380:750,.12,120);
+function action(second,type){if(dialog.open)return;const p=chef(second?1:mySeat);if(!p)return;soundOn();tone(type==='grab'?380:750,.12,120);
  if(role==='guest'){if(uplink?.open){uplink.send({tag:'input',f:0,s:0,yaw:localYaw,pitch:localPitch});uplink.send({tag:type})}}else{if(!second)p.yaw=localYaw;if(type==='grab')act(p);else clang(p)}}
 function press(code){if(mode!=='play')return;keys.add(code);if(code==='KeyE')action(false,'grab');if(code==='Space')action(false,'clang');if(split&&code==='Enter')action(true,'grab');if(split&&code==='ShiftRight')action(true,'clang')}
-onkeydown=e=>{if(mode==='play'){if(['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter'].includes(e.code))e.preventDefault();if(!e.repeat)press(e.code)}};
+onkeydown=e=>{if(dialog.open)return;if(mode==='play'&&e.code==='KeyV'){editChef();return}if(mode==='play'){if(['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter'].includes(e.code))e.preventDefault();if(!e.repeat)press(e.code)}};
 onkeyup=e=>keys.delete(e.code);onblur=()=>keys.clear();
 function look(dx,dy){localYaw+=dx*.003;localPitch=Math.max(-.52,Math.min(.52,localPitch-dy*.0025))}
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cv;keys.clear()});
@@ -240,8 +279,8 @@ function updateHud(){
  if(mode!=='play')return;if(phase==='cook')speakOrder();el('round').textContent='THE LADLE  /  ORDER '+(round+1)+' OF 3';el('order').textContent=current().title;el('rules').textContent=current().line;el('status').textContent=phase==='taste'?'TASTING':Math.ceil(Math.max(0,remaining))+'s';
  el('hud').classList.toggle('split',split);
  for(const [i,p] of [chef(mySeat),split?chef(1):null].entries()){const panel=el('pane'+i);panel.hidden=!p;if(!p)continue;
- const o=target(p),rows=panel.children;rows[0].textContent=names[p.id]+'  ★'+p.score+'  /  '+(p.carried>=0?names[p.carried]:words[p.held]||'EMPTY HANDS');rows[0].style.color=colors[p.id];
- rows[1].textContent=phase==='taste'?'The Ladle awards you '+p.last+' ★':p.carrier>=0?'Mash grab to escape!':p.msgT>0?p.msg:o?o.type==='pot'?(p.held||p.carried>=0?'Dunk in ':'')+names[o.id]+'’s pot':o.type==='chef'?'Grab '+names[o.id]:'Grab '+words[o.type]:directions(p);
+ const o=target(p),rows=panel.children;rows[0].textContent=chefName(p.id)+'  ★'+p.score+'  /  '+(p.carried>=0?chefName(p.carried):words[p.held]||'EMPTY HANDS');rows[0].style.color=chefColor(p.id);
+ rows[1].textContent=phase==='taste'?'The Ladle awards you '+p.last+' ★':p.carrier>=0?'Mash grab to escape!':p.msgT>0?p.msg:o?o.type==='pot'?(p.held||p.carried>=0?'Dunk in ':'')+chefName(o.id)+'’s pot':o.type==='chef'?'Grab '+chefName(o.id):'Grab '+words[o.type]:directions(p);
  }}
 
 // World-space polygon renderer with a near clipping plane and perspective camera.
@@ -352,18 +391,22 @@ function room(){
  sign(0,3.38,7.02,'THE LADLE',.36,'#ffcf65');sign(0,.34,6.86,'SOUP COURT',.11);
  for(const x of [-3.7,3.7]){box(x,2.98,7.78,1.72,1.0,.20,ink);for(let i=0;i<5;i++)box(x,3.09+i*.15,7.63,1.49,.046,.09,steel)}
  for(const p of chefs){
-  const {x,z}=potOf(p),col=colors[p.id],rim=[col,col,col];
+  const {x,z}=potOf(p),col=chefColor(p.id),rim=[col,col,col];
   box(x,0,z,1.38,.16,1.18,ink);vessel(x,z,.69,.67,.16,'#849c9b');
   vessel(x,z,.74,.12,.83,col);vessel(x,z,.64,.02,.95,'#adc963');
   for(const side of [-1,1])box(x+side*.8,.61,z,.24,.12,.32,ink);
   for(let i=0;i<Math.min(5,p.pot.length);i++)box(x+Math.sin(i*4)*.35,1.02,z+Math.cos(i*4)*.28,.18,.12,.19,p.pot[i]==='duck'?gold:p.pot[i]==='bell'?steel:red);
-  sign(x,1.65,z,names[p.id].toUpperCase()+' / POT',.15,col);
+  sign(x,1.65,z,chefName(p.id).toUpperCase()+' / POT',.15,col);
   if(mode==='play'&&p.id===activeScreen)continue;
   const h=p.carrier>=0?.82:0,body=[col,col,col],pose=visiblePose(p),x2=pose.x,z2=pose.z;
   box(x2,h+.05,z2,.7,.19,.57,ink);box(x2,h+.24,z2,.78,.83,.58,body);box(x2,h+1.07,z2,.6,.5,.52,white);
-  box(x2,h+1.55,z2,.62,.2,.55,steel);box(x2,h+1.74,z2,.76,.21,.62,white);
+  const hat=p.profile?.hat;
+  if(hat==='crown'){box(x2,h+1.57,z2,.69,.15,.56,gold);for(const dx of [-.27,0,.27])box(x2+dx,h+1.71,z2,.12,.19,.52,gold)}
+  else if(hat==='pan'){vessel(x2,z2,.43,.22,h+1.56,'#a9babe');box(x2+.52,h+1.66,z2,.46,.065,.10,steel)}
+  else if(hat==='cap'){box(x2,h+1.56,z2,.65,.18,.56,body);box(x2,h+1.55,z2,.75,.06,.85,body)}
+  else{box(x2,h+1.55,z2,.62,.2,.55,steel);box(x2,h+1.74,z2,.76,.21,.62,white)}
   const front=cam.z<z2?-1:1;for(const dx of [-.14,.14])box(x2+dx,h+1.32,z2+.272*front,.085,.1,.04,ink);
-  sign(x2,h+2.19,z2,names[p.id],.145,col);
+  sign(x2,h+2.19,z2,chefName(p.id),.145,col);
  }
 }
 const poses=new Map();let receivedAt=0,packetInterval=50;
@@ -400,7 +443,7 @@ function hand(W,H){
  g.fillStyle='#283b46';g.fillRect(-12,-154,23,203);g.fillStyle='#b5ccc9';g.fillRect(-7,-154,9,182);
  function oval(x,y,a,b,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,a,b,-.18,0,TAU);g.fill()}
  oval(0,-161,41,28,'#31434e');oval(-2,-165,38,25,'#cedbd0');oval(0,-168,31,18,'#728e90');oval(-9,-173,15,4,'#c1d3c6');
- g.fillStyle='#cf653b';g.fillRect(-25,-23,51,68);g.fillStyle='#f2974f';g.fillRect(-29,-34,48,26);g.fillStyle='#fdba71';g.fillRect(-24,-30,33,7);g.restore()
+ g.fillStyle=chefColor(activeScreen);g.fillRect(-25,-23,51,68);g.fillStyle='#f2974f';g.fillRect(-29,-34,48,26);g.fillStyle='#fdba71';g.fillRect(-24,-30,33,7);g.restore()
 }
 const padState=new Map();
 function pads(dt){
@@ -409,7 +452,7 @@ function pads(dt){
  const second=split&&(devices.length===1||i===1),id=second?1:mySeat,p=chef(id);if(!p)return;
  const axis=n=>Math.abs(gp.axes[n]||0)>.15?gp.axes[n]:0;
  const f=-axis(1),s=axis(0),turn=axis(2);if(second)p.yaw+=turn*2.6*dt;else localYaw+=turn*2.6*dt;
- if(f||s||turn){const move={tag:'input',f,s,yaw:second?p.yaw:localYaw,pitch:0};if(role==='guest'){if(netClock<=0&&uplink?.open)uplink.send(move)}else inputs.set(id,move)}
+ if(!dialog.open&&(f||s||turn)){const move={tag:'input',f,s,yaw:second?p.yaw:localYaw,pitch:0};if(role==='guest'){if(netClock<=0&&uplink?.open)uplink.send(move)}else inputs.set(id,move)}
  const a=gp.buttons[0]?.pressed,x=gp.buttons[2]?.pressed,old=padState.get(gp.index)||[];if(a&&!old[0])action(second,'grab');if(x&&!old[1])action(second,'clang');padState.set(gp.index,[a,x])
  })}
 // A host must keep simulating when another tab is in front and animation frames stop.

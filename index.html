@@ -16,11 +16,12 @@
 #podium{display:flex;align-items:flex-end;gap:8px;margin:12px 0 4px;max-width:420px}#podium .step{flex:1;text-align:center;min-width:0}#podium canvas{width:68px;height:100px;display:block;margin:0 auto;background:none}#podium .nm{font:bold 12px monospace;color:#ffe9b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#podium .block{margin-top:4px;background:#22383c;border-top:5px solid;display:flex;justify-content:center;padding-top:7px;font:900 15px 'Arial Black',Arial,sans-serif;color:#ffd27a}
 #ladleLine{position:absolute;left:50%;bottom:23%;transform:translateX(-50%) rotate(.6deg);width:max-content;max-width:min(620px,86%);background:#fff1c9;color:#2a1a14;padding:9px 16px;border-radius:16px;border:3px solid #2a1a14;box-shadow:4px 4px 0 #2a1a14;font:bold clamp(13px,1.5vw,18px)/1.35 Arial,sans-serif;text-align:center}#ladleLine small{display:block;font:900 11px monospace;letter-spacing:.2em;color:#d9533a;margin-bottom:2px}
 #awards .quote{color:#ffe9b8;font-style:italic;margin-bottom:6px}
+#music{position:absolute;right:112px;bottom:16px;z-index:4;background:#19272ddc;color:#ffe0a4;padding:8px 11px;box-shadow:none;font:800 12px Consolas,monospace}
 #awards{list-style:none;padding:0;margin:8px 0 12px;font:12px/1.55 monospace;color:#cfe5da;max-width:440px}#awards b{color:#ffc766}#awards .rest{color:#9fb9b0;margin-top:4px}
 </style></head><body><main><canvas id="view" aria-label="First-person kitchen" tabindex="0"></canvas>
 <div id="hud" hidden><div id="ticket"><small id="round"></small><b id="order"></b><span id="rules"></span></div><div id="status"></div><div id="message" hidden><b></b><small></small></div><div id="ladleLine" hidden><small>THE LADLE SAYS</small><span></span></div><button class="small" id="dressGame">Customize chef · V</button><button id="inGameRoom" hidden></button><div class="pane" id="pane0"><b></b><span></span><i></i></div><div class="pane" id="pane1" hidden><b></b><span></span><i></i></div></div>
 <section id="screen"><div class="card"><div class="mark">SOUP DIVISION / COMPETITIVE CATERING</div><h1>SOUP<span>RIOT<b class="two">2</b></span></h1><h2 id="heading"></h2><p id="brief"></p><div id="podium" hidden></div><ul id="awards" hidden></ul><div id="roster"></div><button id="start"></button><div class="buttons"><button class="small" id="dress">Customize chef</button><button class="small" id="split"></button><button class="small" id="bot">Add bot</button><button class="small" id="host">Host online</button><button class="small" id="share">Copy invite</button><input id="roomLink" aria-label="Share this room link" readonly hidden><button class="small" id="leave">Leave room</button></div><form id="joinform"><input id="code" maxlength="6" aria-label="Room code" placeholder="Room code" autocomplete="off"><button>Join room</button></form><div id="netnote" role="status"></div><div class="controls"><b>P1</b> WASD move · mouse or Z/C turn · E grab/dunk · Space bonk<br><b>Couch P2</b> ↑↓ move · ←→ turn · Enter grab/dunk · right Shift bonk<br><b>Controller</b> left stick move · right stick turn · A grab · X bonk</div></div></section>
-<div id="touch" hidden><div><button data-key="KeyA">◀</button><button data-key="KeyW">▲</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div><div><button data-key="KeyE">Grab</button><button data-key="Space">Clang</button></div></div><button id="sound" aria-label="Toggle sound">SOUND ON</button></main><dialog id="wardrobe"><form id="outfit"><h2>Your chef</h2><canvas width="210" height="308" id="portrait" aria-label="Chef preview"></canvas><label>Chef name<input id="chefName" maxlength="18" placeholder="Chef name" autocomplete="off"></label><label>Jacket<select id="jacket"></select></label><label>Hat<select id="hat"><option value="toque">Chef’s toque</option><option value="crown">Soup royalty</option><option value="pan">Saucepan</option><option value="cap">Diner cap</option></select></label><div class="buttons"><button type="submit">Save chef</button><button type="button" id="cancelDress">Cancel</button></div></form></dialog>
+<div id="touch" hidden><div><button data-key="KeyA">◀</button><button data-key="KeyW">▲</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div><div><button data-key="KeyE">Grab</button><button data-key="Space">Clang</button></div></div><button id="sound" aria-label="Toggle sound">SOUND ON</button><button id="music" aria-label="Toggle music">MUSIC ON</button></main><dialog id="wardrobe"><form id="outfit"><h2>Your chef</h2><canvas width="210" height="308" id="portrait" aria-label="Chef preview"></canvas><label>Chef name<input id="chefName" maxlength="18" placeholder="Chef name" autocomplete="off"></label><label>Jacket<select id="jacket"></select></label><label>Hat<select id="hat"><option value="toque">Chef’s toque</option><option value="crown">Soup royalty</option><option value="pan">Saucepan</option><option value="cap">Diner cap</option></select></label><div class="buttons"><button type="submit">Save chef</button><button type="button" id="cancelDress">Cancel</button></div></form></dialog>
 <script>/* PeerJS 1.5.4, MIT license. */
 /* Copyright (c) 2015 Michelle Bu and Eric Zhang, http://peerjs.com
 
@@ -164,7 +165,61 @@ function tone(freq,duration=.12,end=freq,type='square'){
  if(muted||!audio)return;const osc=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime;
  osc.type=type;osc.frequency.setValueAtTime(freq,now);osc.frequency.exponentialRampToValueAtTime(end,now+duration);gain.gain.setValueAtTime(.04,now);gain.gain.exponentialRampToValueAtTime(.001,now+duration);osc.connect(gain);gain.connect(audio.destination);osc.start(now);osc.stop(now+duration)
 }
-function soundOn(){try{audio??=new AudioContext();audio.resume().catch(()=>{})}catch{}}
+function soundOn(){try{audio??=new AudioContext();audio.resume().catch(()=>{});musicStart()}catch{}}
+// Background music: a lazy swung oom-pah in F with electric piano, kazoo, whistle, boings and the odd duck.
+let music=null,musicOn=true;try{musicOn=localStorage.getItem('soup-riot-music')!=='off'}catch{}
+const mtof=m=>440*2**((m-69)/12);
+const CH=[{root:41,notes:[65,69,72,76]},{root:38,notes:[62,65,69,72]},{root:43,notes:[67,70,74,77]},{root:36,notes:[64,67,70,72]}];
+const SCALE=[67,69,70,72,74,76,77,79,81,82,84];
+function musicStart(){
+ if(music||!audio)return;
+ const bus=audio.createGain(),lp=audio.createBiquadFilter();bus.gain.value=0;lp.type='lowpass';lp.frequency.value=4200;bus.connect(lp);lp.connect(audio.destination);
+ const nb=audio.createBuffer(1,audio.sampleRate*.3,audio.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ music={bus,lp,noise:nb,next:audio.currentTime+.2,step:0,A:phrase(),B:phrase()};setInterval(musicTick,90)
+}
+function phrase(){
+ const out=[];let ci=4;
+ for(let s=0;s<32;s++){const strong=s%2===0;
+  if(s>=29||Math.random()>(strong?.62:.28)){out.push(null);continue}
+  ci=Math.max(0,Math.min(SCALE.length-1,ci+Math.floor(Math.random()*5)-2));
+  if(s%8===0){const tones=CH[s>>3].notes.map(n=>n%12);for(let k=0;k<4&&!tones.includes(SCALE[ci]%12);k++)ci=Math.max(0,Math.min(SCALE.length-1,ci+(Math.random()<.5?1:-1)))}
+  out.push({m:SCALE[ci],len:1+Math.floor(Math.random()*(strong?3:2))})}
+ return out
+}
+function mNote(t,midi,dur,type,vol,{vib=0,attack=.012,band=0,slide=0}={}){
+ const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(mtof(midi),t);
+ if(slide)o.frequency.exponentialRampToValueAtTime(mtof(midi+slide),t+dur);
+ if(vib){const l=audio.createOscillator(),lg=audio.createGain();l.frequency.value=5.6;lg.gain.value=vib;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+dur+.05)}
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+attack);g.gain.exponentialRampToValueAtTime(.0004,t+dur);
+ if(band){const f=audio.createBiquadFilter();f.type='bandpass';f.frequency.value=band;f.Q.value=2.2;o.connect(f);f.connect(g)}else o.connect(g);
+ g.connect(music.bus);o.start(t);o.stop(t+dur+.05)
+}
+function shaker(t,vol){const s=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();s.buffer=music.noise;f.type='highpass';f.frequency.value=6500;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0004,t+.05);s.connect(f);f.connect(g);g.connect(music.bus);s.start(t);s.stop(t+.07)}
+function playStep(step,t,e){
+ const s8=step%8,bar=(step>>3)%4,sec=step>>5,ch=CH[bar],inSec=step%32;
+ if(inSec===0&&sec%4===0&&sec>0){music.A=phrase();music.B=phrase()}
+ // bass: oom on 1, pah-fifth on 3, a walking note before the next bar
+ if(s8===0)mNote(t,ch.root,e*3,'triangle',.5);
+ if(s8===4)mNote(t,ch.root+7,e*2.5,'triangle',.42);
+ if(s8===7&&Math.random()<.45)mNote(t,CH[(bar+1)%4].root+(Math.random()<.5?-1:2),e*.9,'triangle',.3);
+ if(s8===0||s8===4)mNote(t,40,.2,'sine',.5,{slide:-14,attack:.004});
+ if(s8===2||s8===6)for(const n of ch.notes)mNote(t,n,e*1.6,'triangle',.07,{attack:.008});
+ if(s8%2===1)shaker(t,.05);
+ const part=sec%4===2?'B':'A',ph=part==='B'?music.B:music.A,n=ph[inSec];
+ if(n&&step>=16){if(part==='B')mNote(t,n.m+12,n.len*e*.95,'sine',.2,{vib:9,attack:.04});else mNote(t,n.m,n.len*e*.95,'sawtooth',.26,{vib:7,band:1250,attack:.03})}
+ if(inSec===31&&sec%2===1)mNote(t,60,.32,'sine',.22,{slide:12,vib:20});
+ if(part==='B'&&inSec===12&&Math.random()<.7){mNote(t,63,.14,'sawtooth',.3,{band:900,slide:-5});mNote(t+e*.55,63,.16,'sawtooth',.3,{band:900,slide:-6})}
+}
+function musicTick(){
+ if(!music||!audio)return;const now=audio.currentTime;
+ const quiet=muted||!musicOn,want=quiet?0:window.speechSynthesis?.speaking?.1:.25;
+ music.bus.gain.setTargetAtTime(want,now,.3);
+ music.lp.frequency.setTargetAtTime(darkNow()?650:4200,now,.4);
+ if(music.next<now-.2)music.next=now+.05;
+ const hurry=mode==='play'&&phase==='cook'&&remaining<8,e=60/(hurry?122:94)/2,ahead=document.hidden?1.6:.35;
+ while(music.next<now+ahead){if(!quiet)playStep(music.step,music.next,e);music.next+=e*(music.step%2===0?1.18:.82);music.step++}
+}
+addEventListener('pointerdown',soundOn);addEventListener('keydown',soundOn);
 function current(){return orders[deck[round]]||orders[0]}
 function itemPts(t,o=current()){if(kit.ban===t)return -4;if(o.rule==='surprise')return t===kit.reveal?4:t==='mini'?0:-1;if(o.pts&&t in o.pts)return o.pts[t];return t==='phone'?-3:t==='mini'?0:-1}
 function scorePot(pot,o=current()){
@@ -387,6 +442,8 @@ cv.onpointermove=e=>{if(drag&&!locked&&mode==='play'){look(e.clientX-drag[0],e.c
 cv.onpointerup=cv.onpointercancel=()=>drag=null;
 document.querySelectorAll('[data-key]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(b.dataset.key)};b.onpointerup=b.onpointercancel=()=>keys.delete(b.dataset.key)});
 el('sound').onclick=()=>{muted=!muted;if(muted)window.speechSynthesis?.cancel();el('sound').textContent=muted?'SOUND OFF':'SOUND ON'};
+el('music').textContent=musicOn?'MUSIC ON':'MUSIC OFF';
+el('music').onclick=()=>{musicOn=!musicOn;try{localStorage.setItem('soup-riot-music',musicOn?'on':'off')}catch{}el('music').textContent=musicOn?'MUSIC ON':'MUSIC OFF';soundOn()};
 el('start').onclick=start;el('bot').onclick=()=>{const id=firstFree();if(id>=0)addChef(id,'bot');showMenu();broadcast()};
 el('split').onclick=()=>{if(split){chefs=chefs.filter(p=>p.id!==1);split=false}else if(!chef(1)){addChef(1,'local');split=true}else if(chef(1).kind==='bot'){chef(1).kind='local';split=true}else{notice='Seat two is occupied by an online chef.'}showMenu();broadcast()};
 el('host').onclick=host;el('joinform').onsubmit=e=>{e.preventDefault();soundOn();joinRoom()};el('leave').onclick=()=>leave();

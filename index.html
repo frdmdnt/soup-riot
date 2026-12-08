@@ -46,7 +46,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 </script>
 <script>
 'use strict';
-const el=id=>document.getElementById(id), cv=el('view'), g=cv.getContext('2d',{alpha:false}), TAU=Math.PI*2;
+const el=id=>document.getElementById(id), cv=el('view'), g=cv.getContext('2d',{alpha:true}), TAU=Math.PI*2;
 const counters=[{x:-5,z:4,type:'tie',sign:'NECKTIES'},{x:5,z:5,type:'bell',sign:'DESK BELLS'},{x:5,z:-4,type:'duck',sign:'RUBBER DUCKS'}];
 const orders=[
  {title:'A soup that can hold a meeting',want:'tie',line:'Neckties +3 · other ingredients −1'},
@@ -191,7 +191,7 @@ function joinRoom(){
  live.on('open',()=>{if(live!==peer)return;const c=uplink=live.connect('soupriot3d-'+code,{reliable:true});
  c.on('data',m=>{if(live!==peer||!m)return;if(m.tag==='reject'){connectionError(m.msg);return}
  if(m.tag==='seat'){mySeat=m.id;role='guest';roomCode=code;split=false;notice='';opening=false;clearTimeout(joinTimer);return}
- if(m.tag!=='world'||role!=='guest')return;const was=phase;({phase,round,deck,remaining,chefs}=m);
+ if(m.tag!=='world'||role!=='guest')return;const was=phase;if(was==='lobby'||was==='over')poses.clear();receivePoses(m.chefs);({phase,round,deck,remaining,chefs}=m);
  if(phase==='lobby'||phase==='over'){mode='menu';showMenu()}else if(was==='lobby'||was==='over')intoGame()});
  c.on('close',()=>{if(live===peer)connectionError('The host closed the room.')});c.on('error',()=>{if(live===peer)connectionError('Room connection interrupted.')})})
 }
@@ -246,12 +246,55 @@ function updateHud(){
 
 // World-space polygon renderer with a near clipping plane and perspective camera.
 let cam,faces=[],focal,cx,cy;
+// The world and the HUD use separate surfaces so text stays at display resolution.
+const worldCanvas=document.createElement('canvas');
+worldCanvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+cv.before(worldCanvas);cv.style.position='absolute';cv.style.inset='0';cv.style.background='transparent';
+let gl=worldCanvas.getContext('webgl',{alpha:false,antialias:true,depth:true,powerPreference:'high-performance'});
+let gpu=null, staticMesh=null, triangles=[],drawingStatic=false, gpuViewY=0;
+const rgbCache=new Map();
+function rgb(hex){if(!rgbCache.has(hex)){const n=parseInt(hex.slice(1),16);rgbCache.set(hex,[(n>>16)/255,((n>>8)&255)/255,(n&255)/255])}return rgbCache.get(hex)}
+function makeGpu(){
+ if(!gl)return null;
+ const vert='attribute vec3 pos,col; uniform vec3 eyePos; uniform vec4 angles; uniform vec2 lens; varying vec3 tint; varying float distanceZ; void main(){ vec3 d=pos-eyePos; float side=d.x*angles.y-d.z*angles.x; float forward=d.x*angles.x+d.z*angles.y; float depth=forward*angles.w+d.y*angles.z; float up=d.y*angles.w-forward*angles.z; gl_Position=vec4(side*lens.x,up*lens.y,depth*1.003-0.16,depth); tint=col;distanceZ=depth;}';
+ const frag='precision mediump float; varying vec3 tint; varying float distanceZ; void main(){gl_FragColor=vec4(mix(tint,vec3(.29,.36,.37),smoothstep(9.,30.,distanceZ)*.16),1.);}';
+ const prog=gl.createProgram();for(const [type,src] of [[gl.VERTEX_SHADER,vert],[gl.FRAGMENT_SHADER,frag]]){const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);gl.attachShader(prog,sh);gl.deleteShader(sh)}gl.linkProgram(prog);
+ if(!gl.getProgramParameter(prog,gl.LINK_STATUS))return null;gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);
+ const loc=k=>gl.getUniformLocation(prog,k);
+ return {prog,pos:gl.getAttribLocation(prog,'pos'),col:gl.getAttribLocation(prog,'col'),eye:loc('eyePos'),angles:loc('angles'),lens:loc('lens'),dynamic:gl.createBuffer()}
+}
+gpu=makeGpu();
+if(!gpu)worldCanvas.hidden=true;
+worldCanvas.addEventListener('webglcontextlost',e=>{e.preventDefault();gpu=null;staticMesh=null;worldCanvas.hidden=true});
+worldCanvas.addEventListener('webglcontextrestored',()=>{gpu=makeGpu();worldCanvas.hidden=!gpu});
+function meshFace(v,c){
+ const color=rgb(c);
+ for(let i=1;i<v.length-1;i++)for(const p of [v[0],v[i],v[i+1]])triangles.push(p[0],p[1],p[2],...color)
+}
+function renderMesh(buffer,count){
+ gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.enableVertexAttribArray(gpu.pos);gl.enableVertexAttribArray(gpu.col);
+ gl.vertexAttribPointer(gpu.pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(gpu.col,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,count)
+}
+function drawWorld(W,H){
+ if(!staticMesh){triangles=[];architecture();const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(triangles),gl.STATIC_DRAW);staticMesh={buf,count:triangles.length/6}}
+ triangles=[];room();gl.viewport(0,worldCanvas.height-gpuViewY-H,W,H);gl.uniform3f(gpu.eye,cam.x,cam.y,cam.z);gl.uniform4f(gpu.angles,cam.sin,cam.cos,cam.sp,cam.cp);gl.uniform2f(gpu.lens,2*focal/W,2*focal/H);
+ renderMesh(staticMesh.buf,staticMesh.count);gl.bindBuffer(gl.ARRAY_BUFFER,gpu.dynamic);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(triangles),gl.DYNAMIC_DRAW);renderMesh(gpu.dynamic,triangles.length/6)
+}
+function vessel(x,z,r,h,base,tint){
+ const n=28,top=[],bottom=[],c=rgb(tint);
+ for(let i=0;i<n;i++){const a=i*TAU/n,b=(i+1)*TAU/n;const v=t=>[x+r*Math.cos(t),base+h,z+r*Math.sin(t)],bott=t=>[x+(r*.91)*Math.cos(t),base,z+(r*.91)*Math.sin(t)];top.push(v(a));bottom.push(bott(a));
+ const light=.68+.3*(.5+.5*Math.cos(a+1.1));const shade='#'+c.map(value=>Math.round(value*255*light).toString(16).padStart(2,'0')).join('');
+ face([bott(a),bott(b),v(b),v(a)],shade)}
+ face(top,tint)
+}
+
 function eye(x,y,z){
  const dx=x-cam.x,dz=z-cam.z,dy=y-cam.y;
  const side=dx*cam.cos-dz*cam.sin,depth=dx*cam.sin+dz*cam.cos;
  return [side,dy*cam.cp-depth*cam.sp,depth*cam.cp+dy*cam.sp]
 }
 function face(vertices,color){
+ if(gpu){meshFace(vertices,color);return}
  const pts=vertices.map(p=>eye(...p));let clipped=[],a=pts.at(-1);
  for(const b of pts){if((a[2]>.085)!==(b[2]>.085)){const t=(.085-a[2])/(b[2]-a[2]);clipped.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,.085])}if(b[2]>.085)clipped.push(b);a=b}
  if(clipped.length<3)return;
@@ -261,16 +304,16 @@ function face(vertices,color){
 }
 function box(x,y,z,w,h,d,c){
  const l=x-w/2,r=x+w/2,b=y,t=y+h,n=z-d/2,f=z+d/2;
- if(cam.y>t)face([[l,t,n],[r,t,n],[r,t,f],[l,t,f]],c[0]);
- if(cam.y<b)face([[l,b,n],[r,b,n],[r,b,f],[l,b,f]],c[2]);
- if(cam.z<n)face([[l,b,n],[r,b,n],[r,t,n],[l,t,n]],c[1]);
- if(cam.z>f)face([[l,b,f],[r,b,f],[r,t,f],[l,t,f]],c[1]);
- if(cam.x<l)face([[l,b,n],[l,b,f],[l,t,f],[l,t,n]],c[2]);
- if(cam.x>r)face([[r,b,n],[r,b,f],[r,t,f],[r,t,n]],c[2])
+ if(gpu||cam.y>t)face([[l,t,n],[r,t,n],[r,t,f],[l,t,f]],c[0]);
+ if(gpu||cam.y<b)face([[l,b,n],[r,b,n],[r,b,f],[l,b,f]],c[2]);
+ if(gpu||cam.z<n)face([[l,b,n],[r,b,n],[r,t,n],[l,t,n]],c[1]);
+ if(gpu||cam.z>f)face([[l,b,f],[r,b,f],[r,t,f],[l,t,f]],c[1]);
+ if(gpu||cam.x<l)face([[l,b,n],[l,b,f],[l,t,f],[l,t,n]],c[2]);
+ if(gpu||cam.x>r)face([[r,b,n],[r,b,f],[r,t,f],[r,t,n]],c[2])
 }
 const steel=['#becab9','#6c8580','#486767'],red=['#ff855b','#d94d38','#9a423a'],gold=['#ffe98a','#f9bb42','#df8c36'],ink=['#36424a','#1e3036','#14272d'],white=['#fff3cd','#d9d4b3','#98aca0'],teal=['#73c2aa','#418d84','#2c726e'];
 function sign(x,y,z,txt,size,color='#fff1ba',bg='#22383c'){
- const p=eye(x,y,z);if(p[2]<.25)return;faces.push({depth:p[2]-.055,text:txt,x:cx+focal*p[0]/p[2],y:cy-focal*p[1]/p[2],size:focal*size/p[2],color,bg})
+ const p=eye(x,y,z);if(p[2]<.25)return;faces.push({depth:p[2]-.055,text:txt,x:cx+focal*p[0]/p[2],y:cy-focal*p[1]/p[2],size:Math.max(10*(window.devicePixelRatio||1),focal*size/p[2]),color,bg})
 }
 function fixture(x,z,type){
  box(x,0,z,2.6,1.02,1.45,teal);box(x,1.02,z,2.72,.15,1.57,steel);
@@ -282,7 +325,7 @@ function fixture(x,z,type){
  const obj=counters.find(o=>o.type===type);sign(x,2.22,z,obj.sign,.16,'#ffd384');
  if(mode==='play'&&current().want===type&&!chef(activeScreen)?.held)sign(x,2.69+.08*Math.sin(elapsed*3),z,'▼',.21,'#ffca4a',null)
 }
-function room(){
+function architecture(){
  for(let x=-7;x<7;x+=1)for(let z=-8;z<8;z+=1){
  const light=((x+z)&1)===0;face([[x,0,z],[x+1,0,z],[x+1,0,z+1],[x,0,z+1]],light?'#96a89b':'#465f61')
  }
@@ -293,6 +336,13 @@ function room(){
  if(i>=-7&&i<7)for(const z of [-8,8])face([[i,y,z],[i+1,y,z],[i+1,y+1,z],[i,y+1,z]],color)
  }}
  for(const z of [-6,-2,2,6]){box(0,4.5,z,14,.22,.30,ink);for(const x of [-3,3])box(x,4.39,z,2.65,.12,.33,['#fff5b0','#fff1b5','#f8db8c'])}
+ // Long steel prep rails and a tiled backsplash give the counters a visible horizon.
+ for(const x of [-6.90,6.90]){box(x,.04,0,.14,.19,16,ink);box(x,2.04,0,.08,.08,16,steel)}
+ for(const z of [-7.9,7.9]){box(0,.04,z,14,.19,.12,ink);box(0,2.04,z,14,.08,.08,steel)}
+ for(const x of [-4.2,0,4.2]){box(x,2.72,-7.74,2.8,.12,.36,steel);for(let i=0;i<5;i++)box(x-.86+i*.43,2.84,-7.74,.27,.34,.26,i%2?red:teal)}
+}
+function room(){
+ if(!gpu)architecture();
  for(const c of counters)fixture(c.x,c.z,c.type);
  // Bolted dispatch housing, brass flue, intake teeth and warning beacons.
  box(0,0,7.6,2.65,2.65,1.15,red);box(0,2.65,7.65,1.28,2.05,.75,steel);
@@ -303,33 +353,43 @@ function room(){
  for(const x of [-3.7,3.7]){box(x,2.98,7.78,1.72,1.0,.20,ink);for(let i=0;i<5;i++)box(x,3.09+i*.15,7.63,1.49,.046,.09,steel)}
  for(const p of chefs){
   const {x,z}=potOf(p),col=colors[p.id],rim=[col,col,col];
-  box(x,0,z,1.38,.16,1.18,ink);box(x,.16,z,1.27,.7,1.13,steel);
-  box(x,.85,z,1.43,.14,1.22,rim);box(x,.99,z,1.15,.035,.98,['#b6c66d','#9fb35c','#85985c']);
+  box(x,0,z,1.38,.16,1.18,ink);vessel(x,z,.69,.67,.16,'#849c9b');
+  vessel(x,z,.74,.12,.83,col);vessel(x,z,.64,.02,.95,'#adc963');
   for(const side of [-1,1])box(x+side*.8,.61,z,.24,.12,.32,ink);
   for(let i=0;i<Math.min(5,p.pot.length);i++)box(x+Math.sin(i*4)*.35,1.02,z+Math.cos(i*4)*.28,.18,.12,.19,p.pot[i]==='duck'?gold:p.pot[i]==='bell'?steel:red);
   sign(x,1.65,z,names[p.id].toUpperCase()+' / POT',.15,col);
   if(mode==='play'&&p.id===activeScreen)continue;
-  const h=p.carrier>=0?.82:0,body=[col,col,col],x2=p.x,z2=p.z;
+  const h=p.carrier>=0?.82:0,body=[col,col,col],pose=visiblePose(p),x2=pose.x,z2=pose.z;
   box(x2,h+.05,z2,.7,.19,.57,ink);box(x2,h+.24,z2,.78,.83,.58,body);box(x2,h+1.07,z2,.6,.5,.52,white);
   box(x2,h+1.55,z2,.62,.2,.55,steel);box(x2,h+1.74,z2,.76,.21,.62,white);
   const front=cam.z<z2?-1:1;for(const dx of [-.14,.14])box(x2+dx,h+1.32,z2+.272*front,.085,.1,.04,ink);
   sign(x2,h+2.19,z2,names[p.id],.145,col);
  }
 }
+const poses=new Map();let receivedAt=0,packetInterval=50;
+function receivePoses(next){
+ const now=performance.now();packetInterval=Math.max(22,Math.min(120,now-receivedAt));receivedAt=now;
+ for(const p of next){const last=poses.get(p.id),prior=last?displayPose(last,now):p;
+ const start=Math.hypot(prior.x-p.x,prior.z-p.z)>2.6?p:prior;
+ poses.set(p.id,{x:start.x,z:start.z,bob:start.bob,to:p,time:now,duration:packetInterval})}
+}
+function displayPose(v,now){const t=Math.min(1,(now-v.time)/v.duration);return {x:v.x+(v.to.x-v.x)*t,z:v.z+(v.to.z-v.z)*t,bob:v.bob+(v.to.bob-v.bob)*t}}
+function visiblePose(p){const v=role==='guest'&&poses.get(p.id);return v?displayPose(v,performance.now()):p}
 function paint(){
  const scale=window.devicePixelRatio||1;
  const W=Math.max(1,Math.round(cv.clientWidth*scale)),fullH=Math.max(1,Math.round(cv.clientHeight*scale));
  if(cv.width!==W||cv.height!==fullH){cv.width=W;cv.height=fullH}
  const dual=mode==='play'&&split;const H=dual?Math.floor(fullH/2):fullH;
- for(let i=0;i<(dual?2:1);i++){g.save();g.translate(0,i*H);g.beginPath();g.rect(0,0,W,H);g.clip();view(W,H,i?1:mySeat);g.restore()}
+ if(gpu){if(worldCanvas.width!==W||worldCanvas.height!==fullH){worldCanvas.width=W;worldCanvas.height=fullH}gl.clearColor(.145,.212,.243,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)}
+ for(let i=0;i<(dual?2:1);i++){gpuViewY=i*H;g.save();g.translate(0,i*H);g.beginPath();g.rect(0,0,W,H);g.clip();view(W,H,i?1:mySeat);g.restore()}
  if(dual){g.fillStyle='#ffd484';g.fillRect(0,H-1,W,2)}
 }
 function view(W,H,id){
  activeScreen=id;const p=chef(id)||chefs[0],playing=mode==='play'&&p;
- const yaw=playing?(role==='guest'?localYaw:p.yaw):.4+Math.sin(elapsed*.19)*.06,pitch=playing?(role==='guest'?localPitch:p.pitch):-.06;
- cam={x:playing?p.x:-3.2,z:playing?p.z:-4.3,y:playing?1.64+(p.carrier>=0?.7:0)+Math.sin(p.bob)*.035:1.57,cos:Math.cos(yaw),sin:Math.sin(yaw),cp:Math.cos(pitch),sp:Math.sin(pitch)};
- step=p?.bob||0;swing=p?.swing||0;
- cx=W/2;cy=H/2;focal=Math.min(W*.76,Math.max(W*.31,H*.68));g.fillStyle='#25363e';g.fillRect(0,0,W,H);faces=[];room();faces.sort((a,b)=>b.depth-a.depth);
+ const yaw=playing?(id===mySeat?localYaw:p.yaw):.4+Math.sin(elapsed*.19)*.06,pitch=playing?(id===mySeat?localPitch:p.pitch):-.06;
+ const pose=p?visiblePose(p):null;cam={x:playing?pose.x:-3.2,z:playing?pose.z:-4.3,y:playing?1.64+(p.carrier>=0?.7:0)+Math.sin(pose.bob)*.025:1.57,cos:Math.cos(yaw),sin:Math.sin(yaw),cp:Math.cos(pitch),sp:Math.sin(pitch)};
+ step=pose?.bob||0;swing=p?.swing||0;
+ cx=W/2;cy=H/2;focal=Math.min(W*.76,Math.max(W*.31,H*.68));faces=[];if(gpu){g.clearRect(0,0,W,H);drawWorld(W,H)}else{g.fillStyle='#25363e';g.fillRect(0,0,W,H);room()}faces.sort((a,b)=>b.depth-a.depth);
  for(const f of faces){if(f.text){g.font='bold '+Math.max(1,f.size)+'px monospace';g.textAlign='center';g.textBaseline='middle';if(f.bg){const w=g.measureText(f.text).width+f.size*.75;g.fillStyle=f.bg;g.fillRect(f.x-w/2,f.y-f.size*.70,w,f.size*1.40)}g.fillStyle=f.color;g.fillText(f.text,f.x,f.y);continue}
  g.beginPath();f.xy.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=f.color;g.fill();g.strokeStyle=f.color;g.lineWidth=.6;g.stroke()}
  if(mode==='play')hand(W,H);
@@ -353,15 +413,15 @@ function pads(dt){
  const a=gp.buttons[0]?.pressed,x=gp.buttons[2]?.pressed,old=padState.get(gp.index)||[];if(a&&!old[0])action(second,'grab');if(x&&!old[1])action(second,'clang');padState.set(gp.index,[a,x])
  })}
 // A host must keep simulating when another tab is in front and animation frames stop.
-let hostTime=performance.now();
-setInterval(()=>{
- const now=performance.now(),dt=Math.min(.25,(now-hostTime)/1000);hostTime=now;
- if(role!=='host'||mode!=='play')return;
- inputFor(false,dt);if(split)inputFor(true,dt);pads(dt);advance(dt);broadcast()
-},50);
-let previous=performance.now();
-function frame(now){const dt=Math.min(.1,(now-previous)/1000);previous=now;
- if(role!=='host'&&mode==='play'){netClock-=dt;inputFor(false,dt);if(split)inputFor(true,dt);pads(dt)}
- if(role!=='host')advance(dt);if(mode==='play'&&netClock<=0)netClock=.05;paint();updateHud();requestAnimationFrame(frame)}
+let previous=performance.now(),nextPacket=0;
+function tick(now){
+ const dt=Math.max(0,Math.min(.25,(now-previous)/1000));previous=now;
+ if(mode==='play'){netClock-=dt;inputFor(false,dt);if(split)inputFor(true,dt);pads(dt)}
+ if(role!=='guest')advance(dt);else elapsed+=dt;
+ if(mode==='play'&&netClock<=0)netClock=.05;
+ if(role==='host'&&mode==='play'&&now>=nextPacket){broadcast();nextPacket=now+45}
+}
+setInterval(()=>{if(role==='host'&&document.hidden)tick(performance.now())},50);
+function frame(){if(!(role==='host'&&document.hidden))tick(performance.now());paint();updateHud();requestAnimationFrame(frame)}
 lobby();const invite=location.hash.match(/^#room=([A-Z2-9]{6})$/i);if(invite){el('code').value=invite[1];joinRoom()}requestAnimationFrame(frame);
 </script></body></html>

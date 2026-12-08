@@ -212,7 +212,7 @@ function playStep(step,t,e){
 }
 function musicTick(){
  if(!music||!audio)return;const now=audio.currentTime;
- const quiet=muted||!musicOn,want=quiet?0:window.speechSynthesis?.speaking?.1:.25;
+ const quiet=muted||!musicOn||document.hidden,want=quiet?0:window.speechSynthesis?.speaking?.1:.25;
  music.bus.gain.setTargetAtTime(want,now,.3);
  music.lp.frequency.setTargetAtTime(darkNow()?650:4200,now,.4);
  if(music.next<now-.2)music.next=now+.05;
@@ -220,6 +220,7 @@ function musicTick(){
  while(music.next<now+ahead){if(!quiet)playStep(music.step,music.next,e);music.next+=e*(music.step%2===0?1.18:.82);music.step++}
 }
 addEventListener('pointerdown',soundOn);addEventListener('keydown',soundOn);
+document.addEventListener('visibilitychange',()=>{if(!music||!audio)return;if(document.hidden)music.bus.gain.setTargetAtTime(0,audio.currentTime,.05);else{music.next=audio.currentTime+.05;musicTick()}});
 function current(){return orders[deck[round]]||orders[0]}
 function itemPts(t,o=current()){if(kit.ban===t)return -4;if(o.rule==='surprise')return t===kit.reveal?4:t==='mini'?0:-1;if(o.pts&&t in o.pts)return o.pts[t];return t==='phone'?-3:t==='mini'?0:-1}
 function scorePot(pot,o=current()){

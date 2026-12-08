@@ -14,9 +14,11 @@
 #dressGame{pointer-events:auto;position:absolute;right:12px;bottom:54px}.buttons{align-items:center}
 #message{top:17%;background:#df622d;color:#fff4d6;padding:10px 20px;transform:translateX(-50%) rotate(-1.5deg);box-shadow:5px 5px 0 #6e2a1d;text-shadow:none}#message b{display:block;font:900 clamp(18px,3vw,38px)/1.05 'Arial Black',Arial,sans-serif;letter-spacing:-.04em}#message small{display:block;font:bold clamp(12px,1.3vw,16px) monospace;margin-top:6px;color:#ffe3c4}
 #podium{display:flex;align-items:flex-end;gap:8px;margin:12px 0 4px;max-width:420px}#podium .step{flex:1;text-align:center;min-width:0}#podium canvas{width:68px;height:100px;display:block;margin:0 auto;background:none}#podium .nm{font:bold 12px monospace;color:#ffe9b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#podium .block{margin-top:4px;background:#22383c;border-top:5px solid;display:flex;justify-content:center;padding-top:7px;font:900 15px 'Arial Black',Arial,sans-serif;color:#ffd27a}
+#ladleLine{position:absolute;left:50%;bottom:23%;transform:translateX(-50%) rotate(.6deg);width:max-content;max-width:min(620px,86%);background:#fff1c9;color:#2a1a14;padding:9px 16px;border-radius:16px;border:3px solid #2a1a14;box-shadow:4px 4px 0 #2a1a14;font:bold clamp(13px,1.5vw,18px)/1.35 Arial,sans-serif;text-align:center}#ladleLine small{display:block;font:900 11px monospace;letter-spacing:.2em;color:#d9533a;margin-bottom:2px}
+#awards .quote{color:#ffe9b8;font-style:italic;margin-bottom:6px}
 #awards{list-style:none;padding:0;margin:8px 0 12px;font:12px/1.55 monospace;color:#cfe5da;max-width:440px}#awards b{color:#ffc766}#awards .rest{color:#9fb9b0;margin-top:4px}
 </style></head><body><main><canvas id="view" aria-label="First-person kitchen" tabindex="0"></canvas>
-<div id="hud" hidden><div id="ticket"><small id="round"></small><b id="order"></b><span id="rules"></span></div><div id="status"></div><div id="message" hidden><b></b><small></small></div><button class="small" id="dressGame">Customize chef · V</button><button id="inGameRoom" hidden></button><div class="pane" id="pane0"><b></b><span></span><i></i></div><div class="pane" id="pane1" hidden><b></b><span></span><i></i></div></div>
+<div id="hud" hidden><div id="ticket"><small id="round"></small><b id="order"></b><span id="rules"></span></div><div id="status"></div><div id="message" hidden><b></b><small></small></div><div id="ladleLine" hidden><small>THE LADLE SAYS</small><span></span></div><button class="small" id="dressGame">Customize chef · V</button><button id="inGameRoom" hidden></button><div class="pane" id="pane0"><b></b><span></span><i></i></div><div class="pane" id="pane1" hidden><b></b><span></span><i></i></div></div>
 <section id="screen"><div class="card"><div class="mark">SOUP DIVISION / COMPETITIVE CATERING</div><h1>SOUP<span>RIOT<b class="two">2</b></span></h1><h2 id="heading"></h2><p id="brief"></p><div id="podium" hidden></div><ul id="awards" hidden></ul><div id="roster"></div><button id="start"></button><div class="buttons"><button class="small" id="dress">Customize chef</button><button class="small" id="split"></button><button class="small" id="bot">Add bot</button><button class="small" id="host">Host online</button><button class="small" id="share">Copy invite</button><input id="roomLink" aria-label="Share this room link" readonly hidden><button class="small" id="leave">Leave room</button></div><form id="joinform"><input id="code" maxlength="6" aria-label="Room code" placeholder="Room code" autocomplete="off"><button>Join room</button></form><div id="netnote" role="status"></div><div class="controls"><b>P1</b> WASD move · mouse or Z/C turn · E grab/dunk · Space bonk<br><b>Couch P2</b> ↑↓ move · ←→ turn · Enter grab/dunk · right Shift bonk<br><b>Controller</b> left stick move · right stick turn · A grab · X bonk</div></div></section>
 <div id="touch" hidden><div><button data-key="KeyA">◀</button><button data-key="KeyW">▲</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div><div><button data-key="KeyE">Grab</button><button data-key="Space">Clang</button></div></div><button id="sound" aria-label="Toggle sound">SOUND ON</button></main><dialog id="wardrobe"><form id="outfit"><h2>Your chef</h2><canvas width="210" height="308" id="portrait" aria-label="Chef preview"></canvas><label>Chef name<input id="chefName" maxlength="18" placeholder="Chef name" autocomplete="off"></label><label>Jacket<select id="jacket"></select></label><label>Hat<select id="hat"><option value="toque">Chef’s toque</option><option value="crown">Soup royalty</option><option value="pan">Saucepan</option><option value="cap">Diner cap</option></select></label><div class="buttons"><button type="submit">Save chef</button><button type="button" id="cancelDress">Cancel</button></div></form></dialog>
 <script>/* PeerJS 1.5.4, MIT license. */
@@ -77,6 +79,25 @@ const plural={tie:'Neckties',bell:'Desk bells',duck:'Rubber ducks',fish:'Wet fis
 const grabLine={tie:'Grabbed a necktie. Business soup.',bell:'Grabbed a desk bell. Ding.',duck:'Grabbed a rubber duck.',fish:'Grabbed a wet fish. It will not stay.',fridge:'You are carrying a whole fridge. Slowly.',phone:'Cursed phone: −3 in any soup that isn’t on a call.',mini:'A smaller soup. Doubles whatever pot it lands in.'};
 const events=['swap','ban','sleep','double','dark','butter','rain','walk'];
 const pick=a=>a[Math.floor(Math.random()*a.length)];
+const L={
+ intro:['Order up! I want','Listen to my ladle mouth. I want','I had a dream last night. In the dream I ate','My doctor says I need','Bring me, and I am being so serious right now,','Chefs! Children! Soup goblins! I desire','The voices in my handle are asking for','I am a ladle and I have needs. Specifically,','Hear me, little cooks. Today I crave','It is soup o’clock. I demand','Ahem. Ahem! AHEM. I would like'],
+ outro:['Chop chop!','Do not disappoint me again.','Go! Go! Go! Soup!','I will know if you lie.','Hurry. I am getting hangry. Hangry is hungry, plus ladle.','Mmmmmm. Soup.','Make it weird.','Or else. I will not say or else what. Just. Or else.'],
+ chat:['I am a ladle. I have no mouth. And yet, I hunger.','Stir faster! No. The other faster.','I can smell your soup from here. I do not have a nose. That is how bad it is.','Fun fact. I used to be a fork. Do not ask what happened.','This kitchen is a crime scene, and I am the crime.','Somebody here is soup curious. I can tell.','If you are not dunking, you are not cooking.','I once ate an entire wedding. Great soup. Bad wedding.','Remember! A chef is just a soup ingredient with ambition.','Stay hydrated. With soup.','My therapist is a whisk. She says I have boundary issues.','Who keeps buying cursed phones? I will not ask twice. I will ask many, many times.','Do not look directly at the fridge.','Ducks are not food. Ducks are soup.','I am legally allowed to eat one of you.','Ten out of ten soups agree. I am soup.','Bonk is also a seasoning.','I have been awake for nine hundred years. Make it count.','Is that a necktie? In this economy?','Soup. Soup. Soup. Sorry. I get like this.','I named all the rubber ducks Kevin. All of them.','Beep boop. That is my robot voice. I am not a robot. I am a ladle.'],
+ named:['{a}, your soup smells like a parking garage.','{a}, I have seen better soup in a puddle. I ate the puddle.','{a}, why are you like this.','{a} looks delicious today. No reason. Carry on.','{leader} is winning. I hate it. Somebody put {leader} in a pot.','{a}, put {b} in the soup. I will not tell anyone.','{last} is in last place. Moment of silence. Okay, done.','{a} has the hands of a soup criminal.','{b}, I believe in you. That was a lie. Cook anyway.','{a}, is that your soup, or did a duck explode.','I would trade {a} for one desk bell. Two, maybe.','{a} and {b}. Kiss. In the soup. I mean fight. Fight in the soup.'],
+ dunk:['{v} is soup now! Finally, protein.','Splash! {v} has entered the broth.','{d} dunked {v}. This is the best day of my life.','{v} went in the pot. {v} is an ingredient now. Those are the rules.','Oh no. Oh yes. Oh no. {v} is soup.','{v}, how is the water? Do not answer. Simmer.'],
+ fish:['The fish has chosen freedom.','That fish had a family. Now it has a soup.','Wet fish, wetter dreams.','The fish says hello. The fish says goodbye.'],
+ phone:['{a} put a cursed phone in {b}’s soup. Ring ring, it is for you.','{b}, your soup is calling. Please hold.','{a} has given {b} the gift of a phone call. Evil. I love it.'],
+ bonk:['Violence! In MY kitchen? Do it again.','{a} bonked {b}. Bonk is a seasoning.','Clang! Music to my handle.','{b} has been bonked. {b} has the right to remain soupy.'],
+ climb:['{a} climbed out of the soup. Coward.','Get back in the soup, {a}.','{a} escaped. The soup will remember this.'],
+ fridge:['{a} is carrying an entire fridge. Respect.','{a}, why the fridge. I mean, yes, the fridge, but why.'],
+ best:['{a}’s soup. I would marry it.','{a}’s soup. Chef’s kiss. I do not have lips. Imagine it.','{a}, this soup made me cry. Good tears. Soup tears.','{a}’s soup tastes like a warm hug from a duck.'],
+ worst:['{a}’s soup tastes like a wet sock that lost a lawsuit.','{a}, I am calling the police. The soup police.','{a}’s soup. No. Just no. Absolutely not. Next.','{a}, what is this. Is this a fridge.','{a}’s soup is a cry for help. I hear you. I do not care.'],
+ allSame:['Every soup tastes the same. Every soup tastes like regret.','I cannot tell these soups apart. That is not a compliment.'],
+ sleepy:['Zzz. Soup. Zzz. Everybody gets. Zzz. Numbers.','Hmm? Huh? Yes. Delicious. All of it. Zzz.'],
+ surprise:['Surprise! I wanted {t} the whole time. Obviously.','Plot twist! It was {t}. It was always {t}.'],
+ over:['{w} wins! Everyone else, go home and think about your soup.','The winner is {w}. I will now eat the trophy.','{w} is the soup lord now. Bow. Or do not. I am a ladle.','Congratulations, {w}. Your prize is more soup. Forever.']
+};
+const fill=(t,v)=>t.replace(/\{(\w+)\}/g,(_,k)=>v[k]??'someone');
 function blankKit(ev=null){return {ev,at:12+Math.random()*8,on:false,t:0,ban:null,rain:[],rainT:0,spawn:0,reveal:null,note:''}}
 function evText(){const k=kit,b=plural[k.ban]||'Something';return ({swap:['THE LADLE IS FURIOUS','Everyone swaps pots. Right now.'],ban:[b.toUpperCase()+' ARE ILLEGAL NOW',b+' are −4 for the rest of this order.'],sleep:['THE LADLE FELL ASLEEP','It will sleep-taste. Stars will be random.'],double:['HAPPY HOUR','Every pot counts double. Bad pots too.'],dark:['SOMEONE FORGOT TO PAY THE POWER BILL','Only the soup glows.'],butter:['THE FLOOR IS BUTTER NOW','Nobody can stop.'],rain:['IT IS RAINING DUCKS','Indoors. Into your soup.'],walk:['THE POTS LEARNED TO WALK','Catch your soup.']})[k.ev]||['','']}
 let chefs=[],round=0,deck=[],phase='lobby',remaining=0,step=0,swing=0,elapsed=0,mode='menu',muted=false,audio;
@@ -84,6 +105,20 @@ let role='local',peer=null,uplink=null,mySeat=0,roomCode='',split=false,opening=
 const links=new Map(),inputs=new Map(),keys=new Set(),coarse=matchMedia('(pointer:coarse)').matches;
 let drag=null,notice='',locked=false,joinTimer=0;
 let kit=blankKit(),evDeck=[],glow=false,shownEv='',bannerUntil=0,nextRing=0;
+let ladle={n:0,text:'',pri:0,kind:''},heardLadle=0,chatT=8,reactUntil=0,ladleUntil=0,ladleVoice=null,speakingPri=0,speakingUntil=0;
+function ladleSay(text,pri=1,kind=''){if(role==='guest'||!text)return;ladle={n:ladle.n+1,text,pri,kind}}
+function react(text){if(role==='guest'||elapsed<reactUntil)return;reactUntil=elapsed+3.2;chatT=Math.max(chatT,5);ladleSay(text,1)}
+function orderLine(){return pick(L.intro)+' '+current().title.toLowerCase()+'. '+(Math.random()<.6?pick(L.outro):'')}
+function chatter(){
+ const sorted=[...chefs].sort((a,b)=>b.score-a.score),a=pick(chefs),others=chefs.filter(q=>q!==a),b=others.length?pick(others):a;
+ return fill(pick(Math.random()<.45?L.named:L.chat),{a:chefName(a.id),b:chefName(b.id),leader:chefName(sorted[0].id),last:chefName(sorted.at(-1).id)})
+}
+function tasteLine(sleepy){
+ if(sleepy)return pick(L.sleepy);
+ const r=[...chefs].sort((a,b)=>b.last-a.last),best=r[0],worst=r.at(-1),pre=kit.reveal?fill(pick(L.surprise),{t:plural[kit.reveal].toLowerCase()})+' ':'';
+ if(best.last===worst.last)return pre+pick(L.allSame);
+ return pre+fill(pick(L.best),{a:chefName(best.id)})+' '+fill(pick(L.worst),{a:chefName(worst.id)})
+}
 const chef=id=>chefs.find(p=>p.id===id);
 const hats=['toque','crown','pan','cap'];
 function outfit(raw,id){
@@ -164,6 +199,7 @@ function results(){
   const nm=document.createElement('div');nm.className='nm';nm.textContent=chefName(p.id);
   const b=document.createElement('div');b.className='block';b.style.height=[78,54,38][i]+'px';b.style.borderColor=chefColor(p.id);b.textContent=['1st','2nd','3rd'][i]+' ★'+p.score;
   step.append(c,nm,b);pod.append(step)});
+ if(ladle.kind==='over'){const li=document.createElement('li');li.className='quote';li.textContent='The Ladle: “'+ladle.text+'”';aw.append(li)}
  for(const [t,who] of awards(ranked)){const li=document.createElement('li'),b=document.createElement('b');b.textContent=t;li.append(b,' '+who);aw.append(li)}
  if(ranked.length>3){const li=document.createElement('li');li.className='rest';li.textContent=ranked.slice(3).map((p,i)=>(i+4)+'th '+chefName(p.id)+' ★'+p.score).join(' · ');aw.append(li)}
 }
@@ -196,7 +232,7 @@ function start(){
  const seats=chefs.map(p=>[p.id,p.kind,p.profile]);chefs=[];seats.forEach(([id,kind,profile])=>addChef(id,kind,profile));
  const pool=orders.map((_,i)=>i);deck=[];while(deck.length<3)deck.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
  const evPool=[...events];evDeck=[];while(evDeck.length<3)evDeck.push(evPool.splice(Math.floor(Math.random()*evPool.length),1)[0]);
- round=0;remaining=32;phase='cook';kit=blankKit(evDeck[0]);inputs.clear();intoGame();soundOn();if(!coarse)lock();broadcast()
+ round=0;remaining=32;phase='cook';kit=blankKit(evDeck[0]);chatT=7;reactUntil=0;ladleSay(orderLine(),2);inputs.clear();intoGame();soundOn();if(!coarse)lock();broadcast()
 }
 function say(p,msg){p.msg=msg;p.msgT=2}
 function potOf(p){const s=spots[p.id];return {type:'pot',id:p.id,x:Math.max(-6.2,Math.min(6.2,s[0]+(p.px||0))),z:Math.max(-7,Math.min(7,s[1]+(p.pz||0)))}}
@@ -209,21 +245,21 @@ function target(p){
 function release(p){const q=chef(p.carried);if(q){q.carrier=-1;q.wiggle=0;q.stun=.6}p.carried=-1}
 function act(p){
  if(!p||phase!=='cook')return;p.st.acts++;
- if(p.stuck>=0){if(++p.climb>=5)popOut(p,'Climbed out of the soup. Smells great.');return}
+ if(p.stuck>=0){if(++p.climb>=5){popOut(p,'Climbed out of the soup. Smells great.');react(fill(pick(L.climb),{a:chefName(p.id)}))}return}
  if(p.carrier>=0){if(++p.wiggle>=4){const c=chef(p.carrier);if(c)release(c);say(p,'Escaped the lunch menu!')}return}
  if(p.stun>0)return;
  const o=target(p);if(!o){if(p.carried>=0)release(p);else if(p.held){say(p,'Discarded '+words[p.held]);p.held=null}return}
  if(o.type==='pot'){const owner=chef(o.id),ingredient=p.carried>=0?'chef':p.held;
  if(!ingredient){say(p,'Bring an ingredient. A friend counts.');return}
  owner.pot.push(ingredient);
- if(owner===p){if(current().rule!=='surprise'&&itemPts(ingredient)<0)p.st.wrong++}else{p.st.gifts++;if(ingredient==='phone')p.st.phones++}
- if(p.carried>=0){const q=chef(p.carried);release(p);q.stuck=owner.id;q.stuckT=6;q.climb=0;q.held=null;q.x=o.x;q.z=o.z;p.st.dunks++;q.st.dunked++;say(q,'You are soup now.');say(p,'Served '+chefName(q.id)+' to '+(owner===p?'yourself':chefName(owner.id)));return}
+ if(owner===p){if(current().rule!=='surprise'&&itemPts(ingredient)<0)p.st.wrong++}else{p.st.gifts++;if(ingredient==='phone'){p.st.phones++;react(fill(pick(L.phone),{a:chefName(p.id),b:chefName(owner.id)}))}}
+ if(p.carried>=0){const q=chef(p.carried);release(p);q.stuck=owner.id;q.stuckT=6;q.climb=0;q.held=null;q.x=o.x;q.z=o.z;p.st.dunks++;q.st.dunked++;say(q,'You are soup now.');react(fill(pick(L.dunk),{v:chefName(q.id),d:chefName(p.id)}));say(p,'Served '+chefName(q.id)+' to '+(owner===p?'yourself':chefName(owner.id)));return}
  p.held=null;p.fishT=0;say(p,owner===p?'Added '+words[ingredient]:'Served '+chefName(owner.id)+' some '+words[ingredient]);return}
  if(p.carried>=0){release(p);return}
  if(o.type==='chef'){p.carried=o.id;const q=chef(o.id);q.carrier=p.id;q.wiggle=0;p.carryTime=4.5;say(q,'Mash grab to escape!');return}
- p.held=o.type;if(o.type==='fish')p.fishT=2.2+Math.random()*2;if(o.type==='fridge')p.st.fridge++;say(p,grabLine[o.type]||'Grabbed '+words[o.type])
+ p.held=o.type;if(o.type==='fish')p.fishT=2.2+Math.random()*2;if(o.type==='fridge'){p.st.fridge++;react(fill(pick(L.fridge),{a:chefName(p.id)}))}say(p,grabLine[o.type]||'Grabbed '+words[o.type])
 }
-function fishFlop(p){p.held=null;p.st.fish++;
+function fishFlop(p){p.held=null;p.st.fish++;if(Math.random()<.6)react(pick(L.fish));
  if(Math.random()<.6&&chefs.length){const q=pick(chefs);q.pot.push('fish');say(p,q===p?'The fish jumped into your pot. Good fish.':'The fish escaped into '+chefName(q.id)+'’s pot.')}
  else say(p,'The fish flopped away. It is gone now.')}
 function popOut(p,msg){const o=potOf(chef(p.stuck)||p);p.stuck=-1;p.climb=0;p.stun=.3;
@@ -231,7 +267,7 @@ function popOut(p,msg){const o=potOf(chef(p.stuck)||p);p.stuck=-1;p.climb=0;p.st
 function clang(p){
  if(phase!=='cook'||p.cool>0||p.carrier>=0||p.stuck>=0)return;p.cool=1.25;p.swing=.4;p.st.acts++;
  const q=chefs.find(q=>q!==p&&q.carrier<0&&q.stuck<0&&Math.hypot(q.x-p.x,q.z-p.z)<2.2);
- if(q){release(q);q.held=null;q.stun=.95;p.st.bonks++;say(q,'Bonked. Where did my groceries go?');say(p,'Workplace percussion.')}
+ if(q){release(q);q.held=null;q.stun=.95;p.st.bonks++;if(Math.random()<.4)react(fill(pick(L.bonk),{a:chefName(p.id),b:chefName(q.id)}));say(q,'Bonked. Where did my groceries go?');say(p,'Workplace percussion.')}
 }
 function walkable(x,z){return Math.abs(x)<6.65&&Math.abs(z)<7.55&&!counters.some(c=>Math.abs(x-c.x)<1.48&&Math.abs(z-c.z)<.9)}
 function drive(p,f,s,dt){
@@ -256,8 +292,9 @@ function taste(){phase='taste';remaining=4;const o=current();kit.rain=[];
  if(o.rule==='surprise')kit.reveal=pick(['tie','bell','duck','fish','fridge','phone','mini','chef']);
  const sleepy=kit.on&&kit.ev==='sleep';
  kit.note=sleepy?'The Ladle sleep-tasted everything. Stars are random.':kit.reveal?'Surprise! It wanted '+plural[kit.reveal].toLowerCase()+' all along.':'';
- for(const p of chefs){release(p);p.last=sleepy?Math.floor(Math.random()*7):scorePot(p.pot,o);p.score+=p.last;p.held=null;p.fishT=0}}
-function newOrder(){phase='cook';remaining=32;kit=blankKit(evDeck[round]);chefs.forEach(p=>{p.pot=[];p.msgT=0;p.px=p.pz=p.vx=p.vz=0;if(p.stuck>=0)popOut(p,'')})}
+ for(const p of chefs){release(p);p.last=sleepy?Math.floor(Math.random()*7):scorePot(p.pot,o);p.score+=p.last;p.held=null;p.fishT=0}
+ ladleSay(tasteLine(sleepy),2)}
+function newOrder(){phase='cook';remaining=32;kit=blankKit(evDeck[round]);chatT=7;ladleSay(orderLine(),2);chefs.forEach(p=>{p.pot=[];p.msgT=0;p.px=p.pz=p.vx=p.vz=0;if(p.stuck>=0)popOut(p,'')})}
 function fire(){kit.on=true;const o=current();
  if(kit.ev==='swap'&&chefs.length>1){const pots=chefs.map(p=>p.pot);chefs.forEach((p,i)=>{p.pot=pots[(i+1)%pots.length];say(p,'This is '+chefName(chefs[(i+1)%pots.length].id)+'’s soup now. It is yours.')})}
  if(kit.ev==='ban')kit.ban=pick(['tie','bell','duck','fish','fridge','phone','mini'].filter(t=>t!==o.want));
@@ -273,8 +310,8 @@ function chaos(dt){
 }
 function advance(dt){
  elapsed+=dt;if(role==='guest'||mode!=='play')return;remaining-=dt;
- if(remaining<=0){if(phase==='cook')taste();else if(round===2){phase='over';mode='menu';kit=blankKit();chefs.forEach(p=>{p.px=p.pz=0;if(p.stuck>=0)popOut(p,'')});showMenu();broadcast();return}else{round++;newOrder()}}
- if(phase==='cook')chaos(dt);
+ if(remaining<=0){if(phase==='cook')taste();else if(round===2){phase='over';mode='menu';kit=blankKit();chefs.forEach(p=>{p.px=p.pz=0;if(p.stuck>=0)popOut(p,'')});ladleSay(fill(pick(L.over),{w:chefName([...chefs].sort((a,b)=>b.score-a.score)[0].id)}),2,'over');showMenu();broadcast();return}else{round++;newOrder()}}
+ if(phase==='cook'){chaos(dt);if((chatT-=dt)<=0){chatT=8+Math.random()*5;ladleSay(chatter(),0)}}
  for(const p of chefs){
  p.cool-=dt;p.swing-=dt;p.msgT-=dt;p.stun-=dt;if(phase!=='cook')continue;
  if(p.stuck>=0){const o=potOf(chef(p.stuck)||p);p.x=o.x;p.z=o.z;if((p.stuckT-=dt)<=0)popOut(p,'The soup spat you out.');else if(p.kind==='bot'&&(p.ai-=dt)<=0){act(p);p.ai=.8}continue}
@@ -285,7 +322,7 @@ function advance(dt){
  }
 }
 function startPeer(id){return new Peer(id,{debug:0})}
-function snapshot(){return {tag:'world',phase,round,deck,remaining,chefs,kit}}
+function snapshot(){return {tag:'world',phase,round,deck,remaining,chefs,kit,ladle}}
 function broadcast(){if(role==='host'){const s=snapshot();for(const c of links.values())if(c.open)c.send(s)}}
 function inviteURL(){return location.protocol.startsWith('http')?location.href.split('#')[0]+'#room='+roomCode:roomCode}
 async function copyInvite(){
@@ -322,7 +359,7 @@ function joinRoom(){
  live.on('open',()=>{if(live!==peer)return;const c=uplink=live.connect('soupriot3d-'+code,{reliable:true});
  c.on('data',m=>{if(live!==peer||!m)return;if(m.tag==='reject'){connectionError(m.msg);return}
  if(m.tag==='seat'){mySeat=m.id;role='guest';roomCode=code;split=false;notice='';opening=false;clearTimeout(joinTimer);const profile=savedOutfit();if(profile)c.send({tag:'profile',profile});return}
- if(m.tag!=='world'||role!=='guest')return;const was=phase;if(was==='lobby'||was==='over')poses.clear();receivePoses(m.chefs);({phase,round,deck,remaining,chefs}=m);if(m.kit)kit=m.kit;
+ if(m.tag!=='world'||role!=='guest')return;const was=phase;if(was==='lobby'||was==='over')poses.clear();receivePoses(m.chefs);({phase,round,deck,remaining,chefs}=m);if(m.kit)kit=m.kit;if(m.ladle)ladle=m.ladle;
  if(phase==='lobby'||phase==='over'){mode='menu';showMenu()}else if(was==='lobby'||was==='over')intoGame()});
  c.on('close',()=>{if(live===peer)connectionError('The host closed the room.')});c.on('error',()=>{if(live===peer)connectionError('Room connection interrupted.')})})
 }
@@ -355,6 +392,26 @@ el('split').onclick=()=>{if(split){chefs=chefs.filter(p=>p.id!==1);split=false}e
 el('host').onclick=host;el('joinform').onsubmit=e=>{e.preventDefault();soundOn();joinRoom()};el('leave').onclick=()=>leave();
 el('share').onclick=copyInvite;
 let spokenTicket='';
+function speakSilly(text,pri=1){
+ if(muted||!('speechSynthesis' in window)||!text)return;
+ try{
+  const busy=speechSynthesis.speaking||speechSynthesis.pending;
+  if(busy&&(pri===0||(elapsed<speakingUntil&&pri<speakingPri)))return;
+  if(busy)speechSynthesis.cancel();
+  if(!ladleVoice){const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));if(vs.length)ladleVoice=pick(vs)}
+  speakingPri=pri;speakingUntil=elapsed+text.length/11;
+  for(const c of text.split(/(?<=[.!?,])\s+/).filter(Boolean)){
+   const u=new SpeechSynthesisUtterance(c),r=Math.random();if(ladleVoice)u.voice=ladleVoice;
+   u.pitch=c.endsWith('!')?1.6+Math.random()*.4:r<.16?2:r<.3?.01:.3+Math.random()*.7;
+   u.rate=r>.86?.62:.92+Math.random()*.45;speechSynthesis.speak(u)}
+ }catch{}
+}
+function hearLadle(){
+ const box=el('ladleLine');if(elapsed>ladleUntil)box.hidden=true;
+ if(ladle.n===heardLadle)return;heardLadle=ladle.n;
+ if(ladle.kind!=='over'){box.lastChild.textContent=ladle.text;box.hidden=mode!=='play';ladleUntil=elapsed+Math.max(3.5,ladle.text.length/13)}
+ speakSilly(ladle.text,ladle.pri)
+}
 function speak(text,pitch=.72){if(muted||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.pitch=pitch;u.rate=1.08;speechSynthesis.speak(u)}catch{}}
 function speakOrder(){
  const ticket=round+':'+current().title;
@@ -363,7 +420,7 @@ function speakOrder(){
 function announce(){
  if(elapsed>bannerUntil)el('message').hidden=true;
  if(!kit.on||!kit.ev||phase!=='cook')return;const key=round+':'+kit.ev;if(key===shownEv)return;shownEv=key;
- const [a,b]=evText(),m=el('message');m.firstChild.textContent=a;m.lastChild.textContent=b;m.hidden=false;bannerUntil=elapsed+3.8;speak(a+'. '+b,.6);tone(220,.35,90,'sawtooth')
+ const [a,b]=evText(),m=el('message');m.firstChild.textContent=a;m.lastChild.textContent=b;m.hidden=false;bannerUntil=elapsed+3.8;speakSilly(a+'! '+b,2);tone(220,.35,90,'sawtooth')
 }
 function ring(){const me=chef(mySeat);if(phase==='cook'&&me?.pot?.includes('phone')&&elapsed>nextRing){nextRing=elapsed+2.4;tone(1320,.09,1320);setTimeout(()=>tone(1320,.09,1320),150)}}
 function directions(p){
@@ -373,7 +430,7 @@ function directions(p){
  return direction+' · '+(p.held||p.carried>=0?'your pot':o.want==='chef'?'another chef':words[o.want])
 }
 function updateHud(){
- if(mode!=='play')return;if(phase==='cook')speakOrder();announce();ring();el('round').textContent='THE LADLE  /  ORDER '+(round+1)+' OF 3';el('order').textContent=current().title;
+ if(mode!=='play')return;announce();ring();el('round').textContent='THE LADLE  /  ORDER '+(round+1)+' OF 3';el('order').textContent=current().title;
  el('rules').textContent=phase==='taste'&&kit.note?kit.note:current().line+(kit.ban?' · '+plural[kit.ban]+' −4 (illegal now)':'')+(kit.on&&kit.ev==='double'?' · HAPPY HOUR ×2':'');el('status').textContent=phase==='taste'?'TASTING':Math.ceil(Math.max(0,remaining))+'s';
  el('hud').classList.toggle('split',split);
  for(const [i,p] of [chef(mySeat),split?chef(1):null].entries()){const panel=el('pane'+i);panel.hidden=!p;if(!p)continue;
@@ -575,6 +632,6 @@ function tick(now){
  if(role==='host'&&mode==='play'&&now>=nextPacket){broadcast();nextPacket=now+45}
 }
 setInterval(()=>{if(role==='host'&&document.hidden)tick(performance.now())},50);
-function frame(){if(!(role==='host'&&document.hidden))tick(performance.now());paint();updateHud();requestAnimationFrame(frame)}
+function frame(){if(!(role==='host'&&document.hidden))tick(performance.now());paint();updateHud();hearLadle();requestAnimationFrame(frame)}
 lobby();const invite=location.hash.match(/^#room=([A-Z2-9]{6})$/i);if(invite){el('code').value=invite[1];joinRoom()}requestAnimationFrame(frame);
 </script></body></html>

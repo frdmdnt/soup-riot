@@ -1,14 +1,15 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Soup Riot • The Ladle’s Cook-Off</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:#11191c;color:#fff0ca;font:16px Arial,system-ui,sans-serif}main{position:relative;width:100%;height:100%;overflow:hidden;isolation:isolate}canvas{display:block;width:100%;height:100%;image-rendering:pixelated;background:#233032}button{font:800 15px monospace;cursor:pointer;color:#132222;background:#ffc353;border:0;padding:15px 24px;box-shadow:4px 4px 0 #963f2d}button:hover,button:focus-visible{background:#ffe394;outline:2px solid white}#screen{position:absolute;inset:0;display:flex;align-items:center;padding:clamp(24px,7vw,110px);background:linear-gradient(90deg,#111b20fa 0%,#111a20e8 31%,#151c2180 53%,transparent 75%);overflow:auto}.card{width:min(440px,92%)}.mark,#status,.controls,#message,#hint,#sound,#hud small{font-family:Consolas,monospace}.mark{font-size:13px;letter-spacing:.24em;color:#ffbf51;font-weight:bold}h1{font:1000 clamp(64px,9.5vw,146px)/.77 'Arial Black',Arial,sans-serif;letter-spacing:-.093em;margin:22px 0 20px;transform:skew(-6deg);text-shadow:5px 6px #8c362a}h1 span{color:#ffac45;display:block}h2{font:900 clamp(25px,3.5vw,48px)/1 'Arial Black',Arial,sans-serif;letter-spacing:-.055em;margin:.45em 0}p{font-size:17px;line-height:1.5;max-width:39ch;color:#e5dfce}.controls{font-size:12px;line-height:1.8;color:#c9cac3;margin-top:19px}.controls b{color:#ffc766}#hud{position:absolute;inset:0;pointer-events:none}#ticket{position:absolute;top:22px;left:24px;background:#f1dfb3;color:#282e2e;padding:10px 15px;border-left:5px solid #df622d;transform:rotate(-1deg);max-width:68%}#ticket b{display:block;font-size:clamp(16px,2vw,25px);letter-spacing:-.04em}#ticket small{font-weight:bold;letter-spacing:.12em}#status{position:absolute;right:22px;top:20px;font-size:22px;background:#152126dc;padding:7px 12px;color:#ffce70}#dot{position:absolute;left:50%;top:50%;width:5px;height:5px;background:#fff4cf;border-radius:50%;box-shadow:0 0 0 2px #212c31;transform:translate(-50%,-50%)}#hint,#message{position:absolute;left:50%;transform:translateX(-50%);text-align:center;font-weight:bold;text-shadow:1px 2px 3px #15151b;width:max-content;max-width:90%}#hint{bottom:16%;background:#17252be8;padding:8px 13px;color:#ffe4a1}#message{top:20%;font-size:clamp(15px,2vw,24px)}#carry{position:absolute;bottom:21px;left:24px;font:800 16px monospace;padding:8px 12px;background:#152126d9}#sound{position:absolute;right:16px;bottom:16px;z-index:4;background:#19272ddc;color:#ffe0a4;padding:8px 11px;box-shadow:none;font-size:12px}.hide,[hidden]{display:none!important}#touch{position:absolute;bottom:58px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none}#touch button{pointer-events:auto;touch-action:none;padding:10px 12px;background:#1a2c33c9;color:white;box-shadow:none;border:1px solid #adb7aa}canvas{touch-action:none}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#11191c;color:#fff0ca;font:16px Arial,system-ui,sans-serif}main{position:relative;width:100%;height:100%;overflow:hidden;isolation:isolate}canvas{display:block;width:100%;height:100%;image-rendering:auto;background:#233032}button{font:800 15px monospace;cursor:pointer;color:#132222;background:#ffc353;border:0;padding:15px 24px;box-shadow:4px 4px 0 #963f2d}button:hover,button:focus-visible{background:#ffe394;outline:2px solid white}#screen{position:absolute;inset:0;display:flex;align-items:center;padding:clamp(24px,7vw,110px);background:linear-gradient(90deg,#111b20fa 0%,#111a20e8 31%,#151c2180 53%,transparent 75%);overflow:auto}.card{width:min(440px,92%)}.mark,#status,.controls,#message,#hint,#sound,#hud small{font-family:Consolas,monospace}.mark{font-size:13px;letter-spacing:.24em;color:#ffbf51;font-weight:bold}h1{font:1000 clamp(64px,9.5vw,146px)/.77 'Arial Black',Arial,sans-serif;letter-spacing:-.093em;margin:22px 0 20px;transform:skew(-6deg);text-shadow:5px 6px #8c362a}h1 span{color:#ffac45;display:block}h2{font:900 clamp(25px,3.5vw,48px)/1 'Arial Black',Arial,sans-serif;letter-spacing:-.055em;margin:.45em 0}p{font-size:17px;line-height:1.5;max-width:39ch;color:#e5dfce}.controls{font-size:12px;line-height:1.8;color:#c9cac3;margin-top:19px}.controls b{color:#ffc766}#hud{position:absolute;inset:0;pointer-events:none}#ticket{position:absolute;top:22px;left:24px;background:#f1dfb3;color:#282e2e;padding:10px 15px;border-left:5px solid #df622d;transform:rotate(-1deg);max-width:68%}#ticket b{display:block;font-size:clamp(16px,2vw,25px);letter-spacing:-.04em}#ticket small{font-weight:bold;letter-spacing:.12em}#status{position:absolute;right:22px;top:20px;font-size:22px;background:#152126dc;padding:7px 12px;color:#ffce70}#dot{position:absolute;left:50%;top:50%;width:5px;height:5px;background:#fff4cf;border-radius:50%;box-shadow:0 0 0 2px #212c31;transform:translate(-50%,-50%)}#hint,#message{position:absolute;left:50%;transform:translateX(-50%);text-align:center;font-weight:bold;text-shadow:1px 2px 3px #15151b;width:max-content;max-width:90%}#hint{bottom:16%;background:#17252be8;padding:8px 13px;color:#ffe4a1}#message{top:20%;font-size:clamp(15px,2vw,24px)}#carry{position:absolute;bottom:21px;left:24px;font:800 16px monospace;padding:8px 12px;background:#152126d9}#sound{position:absolute;right:16px;bottom:16px;z-index:4;background:#19272ddc;color:#ffe0a4;padding:8px 11px;box-shadow:none;font-size:12px}.hide,[hidden]{display:none!important}#touch{position:absolute;bottom:58px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none}#touch button{pointer-events:auto;touch-action:none;padding:10px 12px;background:#1a2c33c9;color:white;box-shadow:none;border:1px solid #adb7aa}canvas{touch-action:none}
 @media(max-height:540px){#screen{padding:16px 5vw}.mark{font-size:11px}h1{font-size:54px;margin:13px 0}p{font-size:14px}.controls{margin-top:8px}h2{font-size:23px}}
 
 #screen{padding:clamp(16px,4vw,64px);background:linear-gradient(90deg,#101c22fc,#111a20df 38%,#151c2140 70%,transparent)}.card{width:min(510px,98%)}h1{font-size:clamp(55px,8vw,108px);margin:13px 0}h2{font-size:clamp(24px,3vw,40px)}p{margin:8px 0 13px;font-size:15px}.buttons,form{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:7px 0}.small,form button{box-shadow:none;padding:8px 11px;background:#2a454c;color:#ffdf94;font-size:12px;border:1px solid #506568}input{max-width:9em;background:#13252c;color:#fff2c4;padding:8px;border:1px solid #637d7a;text-transform:uppercase;font:bold 13px monospace}.controls,#roster,#netnote{font:13px/1.45 monospace;margin:8px 0}#roster{color:#ffdb95}#netnote{color:#b4d9cd}.pane{position:absolute;bottom:20px;left:16px;width:calc(100% - 32px);pointer-events:none;font:bold clamp(12px,1.4vw,18px) monospace}.pane b,.pane span{display:table;padding:4px 8px;background:#152126d9}.pane span:empty{display:none}.pane i{position:fixed;top:50%;left:50%;width:5px;height:5px;background:#fff0cf;box-shadow:0 0 0 1px #151d23;border-radius:50%}.split #pane0{bottom:calc(50% + 10px)}.split #pane0 i{top:25%}.split #pane1 i{top:75%}.split #pane1{bottom:10px}#rules{display:block;font:bold 12px monospace}#ticket{top:8px;left:10px;padding:6px 12px}#status{top:8px;right:10px}#touch{bottom:68px}
 @media(max-height:590px){#screen{align-items:flex-start}h1 span{display:inline}h1{font-size:40px}.controls{font-size:11px}}
+#roomLink{max-width:none;width:min(100%,32em);text-transform:none}#inGameRoom{position:absolute;right:12px;top:54px;pointer-events:auto;font:700 12px monospace;padding:6px 10px;background:#22383c;color:#ffe6a2;box-shadow:none}
 </style></head><body><main><canvas id="view" aria-label="First-person kitchen" tabindex="0"></canvas>
-<div id="hud" hidden><div id="ticket"><small id="round"></small><b id="order"></b><span id="rules"></span></div><div id="status"></div><div class="pane" id="pane0"><b></b><span></span><i></i></div><div class="pane" id="pane1" hidden><b></b><span></span><i></i></div></div>
-<section id="screen"><div class="card"><div class="mark">SOUP DIVISION / COMPETITIVE CATERING</div><h1>SOUP<span>RIOT</span></h1><h2 id="heading"></h2><p id="brief"></p><div id="roster"></div><button id="start"></button><div class="buttons"><button class="small" id="split"></button><button class="small" id="bot">Add bot</button><button class="small" id="host">Host online</button><button class="small" id="share">Copy invite</button><button class="small" id="leave">Leave room</button></div><form id="joinform"><input id="code" maxlength="6" aria-label="Room code" placeholder="Room code" autocomplete="off"><button>Join room</button></form><div id="netnote" role="status"></div><div class="controls"><b>P1</b> WASD move · mouse or Z/C turn · E grab/dunk · Space bonk<br><b>Couch P2</b> ↑↓ move · ←→ turn · Enter grab/dunk · right Shift bonk<br><b>Controller</b> left stick move · right stick turn · A grab · X bonk</div></div></section>
+<div id="hud" hidden><div id="ticket"><small id="round"></small><b id="order"></b><span id="rules"></span></div><div id="status"></div><button id="inGameRoom" hidden></button><div class="pane" id="pane0"><b></b><span></span><i></i></div><div class="pane" id="pane1" hidden><b></b><span></span><i></i></div></div>
+<section id="screen"><div class="card"><div class="mark">SOUP DIVISION / COMPETITIVE CATERING</div><h1>SOUP<span>RIOT</span></h1><h2 id="heading"></h2><p id="brief"></p><div id="roster"></div><button id="start"></button><div class="buttons"><button class="small" id="split"></button><button class="small" id="bot">Add bot</button><button class="small" id="host">Host online</button><button class="small" id="share">Copy invite</button><input id="roomLink" aria-label="Share this room link" readonly hidden><button class="small" id="leave">Leave room</button></div><form id="joinform"><input id="code" maxlength="6" aria-label="Room code" placeholder="Room code" autocomplete="off"><button>Join room</button></form><div id="netnote" role="status"></div><div class="controls"><b>P1</b> WASD move · mouse or Z/C turn · E grab/dunk · Space bonk<br><b>Couch P2</b> ↑↓ move · ←→ turn · Enter grab/dunk · right Shift bonk<br><b>Controller</b> left stick move · right stick turn · A grab · X bonk</div></div></section>
 <div id="touch" hidden><div><button data-key="KeyA">◀</button><button data-key="KeyW">▲</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div><div><button data-key="KeyE">Grab</button><button data-key="Space">Clang</button></div></div><button id="sound" aria-label="Toggle sound">SOUND ON</button></main>
 <script>/* PeerJS 1.5.4, MIT license. */
 /* Copyright (c) 2015 Michelle Bu and Eric Zhang, http://peerjs.com
@@ -81,17 +82,21 @@ function showMenu(){
  const over=phase==='over',client=role==='guest';el('screen').hidden=false;el('hud').hidden=true;el('touch').hidden=true;
  el('heading').textContent=over?result():'The Ladle’s Cook-Off';
  el('brief').textContent=over?[...chefs].sort((a,b)=>b.score-a.score).map(p=>names[p.id]+'  ★'+p.score).join('   /   '):'Three ridiculous orders. Cook in your own pot, dump junk in someone else’s, or grab a rival and put the chef in the soup.';
- el('start').disabled=opening;el('start').hidden=client;el('start').textContent=over?'REMATCH →':'START COOK-OFF →';
+ el('start').disabled=opening;el('start').hidden=client;el('start').textContent=over?'REMATCH →':role==='host'?'START ROOM MATCH →':split?'START SPLIT-SCREEN →':'PLAY LOCALLY →';
  el('split').hidden=client||phase!=='lobby';el('split').textContent=split?'Remove couch P2':'Add couch P2';
  el('bot').hidden=client||phase!=='lobby'||firstFree()<0;el('host').hidden=role!=='local'||over;el('joinform').hidden=role!=='local'||over;
  el('leave').hidden=role==='local'&&!over;el('leave').textContent=role==='local'?'Back to lobby':'Leave room';
  el('roster').textContent=(roomCode?'ROOM '+roomCode+'  /  ':'')+roster();
  el('netnote').textContent=notice||(client?'Waiting for the host.':'');
  el('share').hidden=!(roomCode&&role==='host');
+ el('roomLink').hidden=el('share').hidden;
+ if(!el('roomLink').hidden)el('roomLink').value=inviteURL();
+ el('host').disabled=opening;el('joinform').querySelector('button').disabled=opening;
  if(document.pointerLockElement)document.exitPointerLock()
 }
 function intoGame(){
- mode='play';spokenTicket='';keys.clear();el('screen').hidden=true;el('hud').hidden=false;el('touch').hidden=!coarse;cv.focus();localYaw=chef(mySeat)?.yaw||0;localPitch=0
+ mode='play';spokenTicket='';keys.clear();el('screen').hidden=true;el('hud').hidden=false;el('touch').hidden=!coarse;cv.focus();localYaw=chef(mySeat)?.yaw||0;localPitch=0;
+ el('inGameRoom').hidden=role!=='host';el('inGameRoom').textContent='Room '+roomCode+' · Copy invite'
 }
 function start(){
  if(role==='guest')return;
@@ -153,16 +158,25 @@ function advance(dt){
 function startPeer(id){return new Peer(id,{debug:0})}
 function snapshot(){return {tag:'world',phase,round,deck,remaining,chefs}}
 function broadcast(){if(role==='host'){const s=snapshot();for(const c of links.values())if(c.open)c.send(s)}}
+function inviteURL(){return location.protocol.startsWith('http')?location.href.split('#')[0]+'#room='+roomCode:roomCode}
+async function copyInvite(){
+ try{await navigator.clipboard.writeText(inviteURL());notice='Invite copied.'}
+ catch{notice='Select and copy the room link below.';el('roomLink').select()}
+ if(mode==='menu')showMenu();else el('inGameRoom').textContent='Room '+roomCode+' · '+(notice==='Invite copied.'?'Copied':'Share this code')
+}
+el('roomLink').onclick=e=>e.target.select();el('inGameRoom').onclick=copyInvite;
 function cleanNet(){clearTimeout(joinTimer);const old=peer;peer=null;role='local';uplink=null;links.clear();inputs.clear();opening=false;roomCode='';mySeat=0;if(old)old.destroy()}
 function leave(msg=''){cleanNet();notice=msg;split=false;lobby()}
 function connectionError(msg){leave(msg)}
 function host(){
  if(opening||role!=='local')return;opening=true;roomCode=Array.from(crypto.getRandomValues(new Uint8Array(6)),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('');notice='Opening room…';showMenu();
- const live=peer=startPeer('soupriot3d-'+roomCode);
+ let live;try{live=peer=startPeer('soupriot3d-'+roomCode)}catch{connectionError('This browser could not open WebRTC. Try opening the game link directly in your browser.');return}
+ joinTimer=setTimeout(()=>{if(live===peer&&opening)connectionError('Room service timed out. Check your connection and retry hosting.')},20000);
  live.on('error',()=>{if(live===peer)connectionError('Room service unavailable. Retry or play split-screen.')});
- live.on('open',()=>{if(live!==peer)return;role='host';notice='Share the room code with your friends.';opening=false;showMenu()});
- live.on('connection',c=>{c.on('open',()=>{if(live!==peer)return;const id=firstFree();if(phase!=='lobby'||id<0){c.send({tag:'reject',msg:'Room is full or already cooking.'});setTimeout(()=>c.close(),300);return}
- links.set(id,c);addChef(id,'remote');c.send({tag:'seat',id});broadcast();showMenu();
+ live.on('open',()=>{if(live!==peer)return;clearTimeout(joinTimer);role='host';notice='Send the invite link. Friends can join while you cook.';opening=false;showMenu()});
+ live.on('connection',c=>{c.on('open',()=>{if(live!==peer)return;const botSeat=chefs.find(p=>p.kind==='bot');const id=botSeat?.id??firstFree();if(id<0){c.send({tag:'reject',msg:'All eight seats are occupied by players.'});setTimeout(()=>c.close(),300);return}
+ links.set(id,c);if(botSeat)botSeat.kind='remote';else addChef(id,'remote');
+ c.send({tag:'seat',id});broadcast();if(mode==='menu')showMenu();
  c.on('data',m=>{if(!m||links.get(id)!==c||phase!=='cook')return;const p=chef(id);if(!p)return;
  if(m.tag==='input'&&[m.f,m.s,m.yaw,m.pitch].every(Number.isFinite)){inputs.set(id,{f:Math.sign(m.f),s:Math.sign(m.s),yaw:m.yaw,pitch:Math.max(-.52,Math.min(.52,m.pitch))});p.yaw=m.yaw}
  if(m.tag==='grab')act(p);if(m.tag==='clang')clang(p)});
@@ -170,9 +184,10 @@ function host(){
 }
 function joinRoom(){
  if(opening)return;const code=el('code').value.trim().toUpperCase();if(!/^[A-Z2-9]{6}$/.test(code)){notice='Enter the six-character room code.';showMenu();return}
- opening=true;notice='Joining '+code+'…';showMenu();const live=peer=startPeer();
- joinTimer=setTimeout(()=>{if(live===peer&&opening)connectionError('Room did not answer. Check the code and try again.')},16000);
- live.on('error',()=>{if(live===peer)connectionError('Could not reach that room. Check the code and connection.')});
+ opening=true;notice='Joining '+code+'…';showMenu();
+ let live;try{live=peer=startPeer()}catch{connectionError('WebRTC is unavailable. Open the invite directly in your browser.');return}
+ joinTimer=setTimeout(()=>{if(live===peer&&opening)connectionError('Room did not answer. Check the code and try again.')},30000);
+ live.on('error',err=>{if(live!==peer)return;connectionError(err.type==='peer-unavailable'?'That room is offline. Ask the host for their current invite.':'Could not connect to the room service. Retry in a regular browser tab.')});
  live.on('open',()=>{if(live!==peer)return;const c=uplink=live.connect('soupriot3d-'+code,{reliable:true});
  c.on('data',m=>{if(live!==peer||!m)return;if(m.tag==='reject'){connectionError(m.msg);return}
  if(m.tag==='seat'){mySeat=m.id;role='guest';roomCode=code;split=false;notice='';opening=false;clearTimeout(joinTimer);return}
@@ -207,7 +222,7 @@ el('sound').onclick=()=>{muted=!muted;if(muted)window.speechSynthesis?.cancel();
 el('start').onclick=start;el('bot').onclick=()=>{const id=firstFree();if(id>=0)addChef(id,'bot');showMenu();broadcast()};
 el('split').onclick=()=>{if(split){chefs=chefs.filter(p=>p.id!==1);split=false}else if(!chef(1)){addChef(1,'local');split=true}else if(chef(1).kind==='bot'){chef(1).kind='local';split=true}else{notice='Seat two is occupied by an online chef.'}showMenu();broadcast()};
 el('host').onclick=host;el('joinform').onsubmit=e=>{e.preventDefault();soundOn();joinRoom()};el('leave').onclick=()=>leave();
-el('share').onclick=async()=>{const invite=location.protocol.startsWith('http')?location.href.split('#')[0]+'#room='+roomCode:roomCode;try{await navigator.clipboard.writeText(invite);notice='Invite copied.'}catch{notice='Room code: '+roomCode}showMenu()};
+el('share').onclick=copyInvite;
 let spokenTicket='';
 function speakOrder(){
  const ticket=round+':'+current().title;
@@ -302,7 +317,8 @@ function room(){
  }
 }
 function paint(){
- const W=Math.max(320,Math.min(860,Math.round(cv.clientWidth*.76))),fullH=Math.max(180,Math.round(W*cv.clientHeight/Math.max(1,cv.clientWidth)));
+ const scale=window.devicePixelRatio||1;
+ const W=Math.max(1,Math.round(cv.clientWidth*scale)),fullH=Math.max(1,Math.round(cv.clientHeight*scale));
  if(cv.width!==W||cv.height!==fullH){cv.width=W;cv.height=fullH}
  const dual=mode==='play'&&split;const H=dual?Math.floor(fullH/2):fullH;
  for(let i=0;i<(dual?2:1);i++){g.save();g.translate(0,i*H);g.beginPath();g.rect(0,0,W,H);g.clip();view(W,H,i?1:mySeat);g.restore()}
@@ -347,5 +363,5 @@ let previous=performance.now();
 function frame(now){const dt=Math.min(.1,(now-previous)/1000);previous=now;
  if(role!=='host'&&mode==='play'){netClock-=dt;inputFor(false,dt);if(split)inputFor(true,dt);pads(dt)}
  if(role!=='host')advance(dt);if(mode==='play'&&netClock<=0)netClock=.05;paint();updateHud();requestAnimationFrame(frame)}
-lobby();const invite=location.hash.match(/^#room=([A-Z2-9]{6})$/i);if(invite){el('code').value=invite[1];notice='Click Join room to enter the kitchen.';showMenu()}requestAnimationFrame(frame);
+lobby();const invite=location.hash.match(/^#room=([A-Z2-9]{6})$/i);if(invite){el('code').value=invite[1];joinRoom()}requestAnimationFrame(frame);
 </script></body></html>
